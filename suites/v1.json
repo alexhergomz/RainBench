@@ -1,0 +1,23 @@
+{
+  "about": "Situations for the held-out tests. Which test a recording belongs to depends on the run: see rainbench/evaluate.py.",
+  "ticks": 600,
+  "home": "SU",
+  "groups": [
+    {"den": "SU_S01", "rooms": ["SU_A22", "SU_A23", "SU_A24", "SU_A25", "SU_A41", "SU_A42", "SU_A43", "SU_A44", "SU_A02", "SU_A06", "SU_A17", "SU_A40"]},
+    {"den": "SU_S01", "rooms": ["SU_A22", "SU_A23", "SU_A41"], "spawn": ["PinkLizard", "BlueLizard", "Scavenger", "DropBug", "EggBug", "BigSpider"]},
+    {"den": "HI_S01", "rooms": ["HI_A07", "HI_A14", "HI_B02", "HI_B09", "HI_C02", "HI_C04"]},
+    {"den": "DS_S04", "rooms": ["DS_A01", "DS_A06", "DS_A19", "DS_B01"]},
+    {"den": "SU_S01", "slugcat": "Red", "rooms": ["SU_A22", "SU_A23", "SU_A41", "SU_A42"]},
+    {"den": "SU_S01", "slugcat": "Yellow", "rooms": ["SU_A22", "SU_A41"]},
+    {"den": "SU_S01", "law": {"gravity": 0.6}, "rooms": ["SU_A22", "SU_A23", "SU_A41"]},
+    {"den": "SU_S01", "law": {"run": 1.5}, "rooms": ["SU_A22", "SU_A23", "SU_A41"]}
+  ],
+  "alone": {
+    "home": {"den": "SU_S01"},
+    "region": {"den": "HI_S01"},
+    "body": {"den": "SU_S01", "slugcat": "Red"},
+    "laws": {"den": "SU_S01", "law": {"gravity": 0.6}}
+  },
+  "episodes": 3,
+  "cycles": 2
+}

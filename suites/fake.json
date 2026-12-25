@@ -1,0 +1,13 @@
+{
+  "about": "The same for the fake game, for tests.",
+  "ticks": 300,
+  "home": "SU",
+  "groups": [
+    {"den": "SU_S01", "rooms": ["SU_A01", "SU_A02"]},
+    {"den": "SU_S01", "slugcat": "Red", "rooms": ["SU_A01"]},
+    {"den": "SU_S01", "law": {"gravity": 0.6}, "rooms": ["SU_A01"]}
+  ],
+  "alone": {"home": {"den": "SU_S01"}, "laws": {"den": "SU_S01", "law": {"gravity": 0.6}}},
+  "episodes": 2,
+  "cycles": 2
+}
