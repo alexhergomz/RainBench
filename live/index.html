@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d1211"><title>RainBench live</title>
+<style>
+:root{color-scheme:dark;--bg:#141a19;--deep:#0d1211;--air:#33423f;--ink:#edf0ea;--soft:#a9b5af;--line:#2a3533;--death:#eb6263;--opus:#338ced;--sonnet:#e76624;--haiku:#00a888}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:0 0 env(safe-area-inset-bottom)}
+main{max-width:900px;margin:auto}
+video{filter:brightness(1.45) contrast(.96)}
+[role=tablist]{display:flex;position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:0 6px}
+[role=tab]{flex:1;min-height:48px;font:600 15px system-ui;color:var(--soft);background:none;border:0;border-bottom:3px solid transparent}[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+pre{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--deep);border-radius:9px;padding:12px;overflow:auto;tab-size:4;max-height:62vh}
+.k{color:#7db9f7}.s{color:#dcc67a}.c{color:#8b9a94}.n{color:#c9a4ee}.a{color:#ff9d5c;font-weight:600}.old{color:#f29a9b;background:#eb626318;display:block}.new{color:#8fdcae;background:#00a88822;display:block}
+h3{font-size:14px;font-weight:600;color:var(--soft);margin:16px 0 7px}
+#programs{display:flex;flex-wrap:wrap;gap:8px}#programs button{font:14px system-ui;color:var(--ink);background:none;border:1px solid #46605a;border-radius:9px;min-height:44px;padding:0 12px}#programs button[aria-pressed=true]{background:var(--line)}
+details{border-top:1px solid var(--line);padding:11px 0}summary{cursor:pointer;overflow-wrap:anywhere}summary b{font-weight:650;margin-right:8px}details pre{margin-top:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+#pad{position:absolute;left:12px;bottom:44px;display:flex;gap:10px;align-items:end;opacity:.9}#pad svg{width:62px}#pad span{font:600 12px system-ui;padding:5px 8px;border-radius:7px;background:#0d1211c7;color:#8b9a94}#pad span.on{background:var(--ink);color:#0d1211}
+@media(min-width:1000px){main{max-width:1500px;display:grid;grid-template-columns:minmax(0,3fr) minmax(380px,2fr);gap:0 20px;padding:16px}canvas{height:min(50vw,70vh)}.left{align-self:start;position:sticky;top:16px}pre{max-height:70vh}}
+#stage{position:relative;background:var(--deep)}canvas{display:block;width:100%;height:min(62vw,56vh)}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--deep);visibility:hidden}#stage video.on{visibility:visible}#stage.map video{opacity:0}
+#knobs{position:absolute;right:10px;bottom:44px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}#knobs button{min-height:44px;min-width:44px;font:600 15px system-ui;color:var(--ink);background:#0d1211d9;border:1px solid #46605a;border-radius:9px;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}#knobs #swap{padding:0 14px}#knobs #speed{padding:0 4px;max-width:66px;font-size:12.5px;line-height:1.15}#knobs button:active{background:#46605a}#knobs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}#knobs svg{width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#knobs [aria-pressed=false] .shut,#knobs [aria-pressed=true] .open{display:none}
+#stage.full{position:fixed;inset:0;z-index:50;background:var(--deep);height:100vh;height:100dvh}#stage.full canvas{width:100%;height:100%}#stage.full .top{padding-top:calc(8px + env(safe-area-inset-top));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}#stage.full #knobs{right:calc(12px + env(safe-area-inset-right));bottom:calc(48px + env(safe-area-inset-bottom))}#stage.full #pad{left:calc(14px + env(safe-area-inset-left));bottom:calc(48px + env(safe-area-inset-bottom))}#stage.full #wait{padding-bottom:calc(8px + env(safe-area-inset-bottom));padding-left:calc(14px + env(safe-area-inset-left))}body.still{overflow:hidden}
+#stage .bar{position:absolute;left:0;right:0;display:flex;gap:14px;padding:8px 14px;font-size:14px;background:#0d1211c7;font-variant-numeric:tabular-nums}
+.top{top:0;justify-content:space-between}#stage .top{white-space:nowrap;font-size:clamp(11.5px,3.3vw,14px);gap:8px}#stage #film{display:none}#stage.day #film{display:block;visibility:visible}#stage.day video:not(#film){display:none}#stage.map #film{opacity:0}#seek{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:6px 14px;background:#0d1211c7;font-size:13px;font-variant-numeric:tabular-nums;z-index:2}#seek[hidden]{display:none}#seekbar{flex:1;min-width:0;height:28px;accent-color:#edf0ea}#stage #knobs{z-index:3;display:grid;grid-template-columns:auto auto;gap:8px;justify-items:stretch}#who{min-width:0;overflow:hidden;text-overflow:ellipsis}#facts{flex:none}#wait{bottom:0}
+section{padding:18px 16px 4px}p+h2{margin-top:20px}svg+h2{margin-top:14px}h2{font-size:17px;font-weight:650;margin-bottom:10px}
+#plan{font-size:17px;overflow-wrap:anywhere}#risk{color:var(--soft);font-size:14px;margin-top:6px}
+.agent{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.agent b{font-weight:650}.agent b i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}
+.agent>:nth-child(even){text-align:right}.agent>.wide{text-align:left}.big{font-size:27px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}.soft{color:var(--soft);font-size:14px}
+.track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);margin:8px 0 5px;overflow:hidden}.track i{display:block;height:100%;border-radius:4px}
+.wide{grid-column:1/-1}svg{display:block;width:100%;touch-action:pan-y}svg text{fill:var(--soft);font-size:12px}#tip{min-height:22px;color:var(--soft);font-size:14px}
+#programs{display:grid;gap:8px}#programs button{display:block;width:100%;text-align:left;height:auto;padding:10px 12px}#programs button b{font-weight:650}#programs button span{color:var(--soft);font-size:13px;margin-left:8px}#programs button em{display:block;font-style:normal;font-size:14px;line-height:1.4;color:var(--soft);margin-top:3px;overflow-wrap:anywhere;white-space:normal}
+[role=tablist]{display:flex}[role=tab]{flex:1;padding-left:4px;padding-right:4px}
+#rules p,#rules li{line-height:1.5;margin:0 0 10px;max-width:68ch}#rules ul{padding-left:20px;margin:0 0 6px}#rules h3{font-size:16px;font-weight:650;margin:22px 0 8px}#rules table{border-collapse:collapse;width:100%;max-width:68ch;margin:4px 0 14px;font-size:14px;font-variant-numeric:tabular-nums}#rules td,#rules th{text-align:left;font-weight:400;padding:7px 10px 7px 0;border-top:1px solid var(--line);vertical-align:top}#rules th{color:var(--soft);border:0}#rules a{color:inherit}#rules .sum{padding:12px 14px;background:var(--deep);border-radius:9px;font-weight:600}
+#story p{line-height:1.5;max-width:68ch;overflow-wrap:anywhere}#sofar{font-size:17px;margin-bottom:16px}#days{border-bottom:1px solid var(--line);margin-bottom:14px}#days details{padding:4px 0}#days summary{padding:10px 0;font-weight:650;line-height:1.35}#days summary b{color:var(--soft);font-weight:600}#days details>p{margin:0 0 14px}.find{background:var(--deep);border-radius:9px;padding:13px 14px;margin:0 0 10px;max-width:72ch}.find h3{color:var(--ink);font-size:16px;font-weight:650;margin:0 0 6px}.find p{font-size:15px}.find blockquote{margin:10px 0 0;color:var(--soft);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.find blockquote span{display:block;font:600 12px system-ui;margin-bottom:2px}
+@media(max-width:480px){[role=tab]{font-size:14px;padding-left:2px;padding-right:2px}}
+.best{padding:0 0 18px}.best video{width:100%;aspect-ratio:16/9;background:var(--deep);border-radius:9px;display:block}.best video.made{filter:none}.best h3{font-size:16px;font-weight:650;color:var(--ink);margin:10px 0 3px}.best p{max-width:68ch;overflow-wrap:anywhere}.best .soft{margin-top:3px}#best h2{margin-top:18px}#best>h2{margin-top:0}
+footer{padding:14px 16px 28px;color:var(--soft);font-size:13px}
+</style></head><body><main>
+<div class="left"><div id="stage"><canvas id="c" role="img" aria-label="The game as the agent sees it"></canvas><video muted playsinline></video><video muted playsinline></video><video id="film" muted playsinline preload="auto"></video><div id="seek" hidden><input id="seekbar" type="range" min="0" step="0.1" value="0" aria-label="Place in the film"><span id="at"></span></div><div class="bar top"><span id="who">Connecting…</span><span id="facts"></span></div><div class="bar" id="wait"></div><div id="pad" aria-hidden="true"></div><div id="knobs"><button id="full" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="open" d="M4,9V4h5M15,4h5v5M20,15v5h-5M9,20H4v-5"/><path class="shut" d="M9,4v5H4M20,9h-5V4M15,20v-5h5M4,15h5v5"/></svg></button><button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4,9.5v5h3.5l5,4v-13l-5,4z"/><path class="open" d="M16,9.5l5,5M21,9.5l-5,5"/><path class="shut" d="M16,9q2,3 0,6M18.5,6.5q4,5.500 0,11"/></svg></button><button id="speed">Live</button><button id="swap">Map</button></div></div>
+<section><h2>What it wants to do</h2><p id="plan">–</p><p id="risk"></p></section></div>
+<div class="right"><div role="tablist"><button role="tab" data-t="best">Highlights</button><button role="tab" data-t="story">Story</button><button role="tab" data-t="code">Code</button><button role="tab" data-t="feed">Activity</button><button role="tab" data-t="live">Live</button><button role="tab" data-t="race">Race</button><button role="tab" data-t="rules">Rules</button></div>
+<section data-p="best" id="best"><h2>Highlights</h2><p class="soft">The best moments of each day, at the game's own speed and with its sound. A new day appears here some minutes after it is over.</p><div id="films"></div><div id="bests"><p>The first highlights are being cut.</p></div><p class="soft">They come from fixed rules over the log (fights, chases, falls, leaps, forecasts that came true) and from the finds in the Story tab. The recording begins on day 13. "It said" is the chance of getting hurt that the player stated before that query.</p></section>
+<section data-p="story" id="story"><h2>The story so far</h2><p id="sofar">The first day has not been told yet.</p><div id="days"></div><p class="soft">Written by Claude Opus 5.6, which reads the log after each day and its night. It only explains: the model that plays never sees this. Every quote is checked against the log, but the explanations can still be wrong.</p></section>
+<section data-p="code"><h2 id="what">Program</h2><pre id="program" tabindex="0"></pre><h3 id="outh" hidden>What it printed, and what happened</h3><pre id="out" hidden></pre><h3>Its saved programs</h3><div id="programs"></div><pre id="saved" tabindex="0" hidden></pre></section>
+<section data-p="feed"><h2>What it writes</h2><div id="feed"></div></section>
+<section data-p="live"><h2>How close danger is, in tiles</h2><svg id="near" viewBox="0 0 360 150" role="img" aria-label="Distance to the nearest dangerous creature on the screen"></svg>
+<h2>Its risk, and what happened</h2><svg id="risks" viewBox="0 0 360 150" role="img" aria-label="Stated chance of getting hurt for each query, and whether it was hurt"></svg><p class="soft" id="risktip"></p>
+<h2>Rooms of today</h2><svg id="route" viewBox="0 0 360 60" role="img" aria-label="Rooms of this day in order"></svg><p class="soft" id="routetip"></p></section>
+<section data-p="rules" id="rules"><h2>What this is</h2>
+<p>Language models play Rain World, a survival game full of animals that hunt, flee and remember. A model gets no picture and is not trained on the game. It reads numbers, writes short programs that move the slugcat, and writes other programs that predict what will happen.</p>
+<h3>How a run goes</h3><ul>
+<li><b>Queries.</b> The model is asked at least every 100 ticks (2.5 seconds of the game). It answers with a program that plays until the next query. The game stands still while it thinks. This run has 10,000 queries, the earlier ones had 1,000.</li>
+<li><b>Calling early.</b> A program may ask for help before its 100 ticks are over. After that, no query can end early for 200 ticks, so a program must be able to handle danger by itself.</li>
+<li><b>What it sees.</b> Its body, the creatures and things on the current screen, the map of what it has seen, and the time until the rain. It is never told what a creature thinks.</li>
+<li><b>Its programs.</b> It keeps them from one query to the next and can improve them at any time.</li>
+<li><b>Its memory.</b> Its conversation is replaced whenever it gets long. Only its notebook, its programs and the map remain.</li>
+<li><b>Nights.</b> After each day it has up to 30 calls to improve its programs, and answers questions about tomorrow.</li>
+<li><b>Crashes.</b> If its program fails, the game waits and it may repair it at no cost, twice within 200 ticks. If the game or the computer fails, the day starts again, and what the model learned in it is gone too.</li></ul>
+<h3>The rules of the game that matter here</h3>
+<p>A cycle is one day. It ends with a deadly rain. Whoever has eaten enough and sleeps in a shelter gains one level of karma. Whoever dies loses one. Karma starts at 1, and the gates between regions open only for those who have enough of it.</p>
+<h3>The score</h3>
+<p>The way is the shortest one through the game's own map that finishes the story without glitches: from the first shelter to Five Pebbles, who raises the karma limit, and down to the end. It has 114 rooms.</p>
+<p class="sum">For every room of the way: the earliest possible cycle, divided by the cycle in which the player got there. A room that it never reached counts 0. The score is the mean.</p>
+<p>The earliest cycle follows from the gates on this route, because one safe night gives one level of karma:</p>
+<table><tr><th>Part of the way</th><th>Gate asks for</th><th>Earliest cycle</th></tr><tr><td>Rooms 1 to 10, Outskirts, up to the first gate</td><td>nothing</td><td>1</td></tr><tr><td>Rooms 11 to 30, Industrial Complex and Chimney Canopy</td><td>karma 3, twice</td><td>3</td></tr><tr><td>Rooms 31 to 114, The Exterior, Five Pebbles and down to the end</td><td>karma 4, then 1</td><td>4</td></tr></table>
+<p>Example: getting past the first gate in cycle 3 counts fully. In cycle 12 the same room counts a quarter. In cycle 300 it counts a hundredth, so trying for ever gains almost nothing. Deaths need no penalty of their own, because each one uses up a cycle and costs karma.</p>
+<p>100% would be a player who never loses a night and crosses everything behind the third gate in a single day. Nobody plays like that, so the players should be compared with each other. Rooms through which a predator drags the player do not count.</p>
+<h3>What else is measured</h3><ul>
+<li><b>Way.</b> How many of the 114 rooms are done, without counting time.</li>
+<li><b>Forecasts.</b> On every tick its programs predict the next 100 ticks: its own position, where the creatures go, whether they notice it, and whether it gets hurt or eats. The error is squared and compared with always saying the average. 0 is perfect, 1 is no better than the average.</li>
+<li><b>Risk.</b> Before every query it states how likely it is to be hurt now and to die today. We compare that with what happens.</li>
+<li><b>Karma limit.</b> How far it was raised. Finishing the story needs it.</li>
+<li><b>Own programs.</b> How much of the play is done by programs that it saved and used again.</li></ul>
+<h3>What this is meant to measure</h3>
+<p>Whether a model can understand a world full of animals that have their own aims and react to what it does.</p>
+<p>Minecraft is often used for this kind of test. There the difficulty is mostly in recipes, resources, machines and long plans, and the player gets stronger over time. Rain World differs in several ways:</p>
+<table><tr><th></th><th>Minecraft</th><th>Rain World</th></tr>
+<tr><td>What you keep</td><td>tools, armour, machines</td><td>karma and what you have learned</td></tr>
+<tr><td>Other creatures</td><td>mostly simple, and you outgrow them</td><td>hunt, flee, fight each other, remember you, and stay stronger than you</td></tr>
+<tr><td>Rules</td><td>recipes that can be looked up</td><td>hardly explained</td></tr>
+<tr><td>Time</td><td>mostly yours</td><td>the rain ends every day</td></tr></table>
+<p>The slugcat has nearly the same body on day 100 as on day 1. If a model gets further over time, the reason is what it wrote down and programmed, or luck.</p>
+<p>A lizard acts on where it believes the player is, and it can be wrong about that. The model has to work this out from the lizard's movements. We can check the answer, because the game keeps it in memory.</p>
+<p>The model writes its idea of the world as programs, so we can read them, test them and see which part is wrong.</p>
+<h3>Questions we hope to answer</h3><ul>
+<li>Can models predict other creatures, or only simple movement? In the first runs the best model predicted its own movement well (error 0.39). For the animals, no model was clearly better than the average guess (0.97 to 1.03).</li>
+<li>Does better prediction lead to better play? Opus predicted itself best and still scored below Sonnet.</li>
+<li>Do models improve over a long run, in their forecasts, their risk estimates and their survival?</li>
+<li>Do models know when they are in danger? In the first runs they expected 5, 3 and 0.1 deaths and had 11, 7 and 5.</li></ul>
+<p>These numbers come from one run per model, so part of the differences may be luck.</p>
+<h3>Comparison with ARC-AGI-3</h3>
+<p><a href="https://arxiv.org/abs/2603.24621" target="_blank" rel="noopener noreferrer">ARC-AGI-3</a> uses small unknown games to test exploring, modelling, setting goals and planning. RainBench needs the same abilities in a different kind of world:</p>
+<table><tr><th></th><th>ARC-AGI-3</th><th>RainBench</th></tr>
+<tr><td>World</td><td>abstract games on a grid, turn by turn</td><td>an ecosystem in which every animal follows its own needs</td></tr>
+<tr><td>To be worked out</td><td>the rules and the goal</td><td>how the animals behave, and the way</td></tr>
+<tr><td>Length</td><td>many short games</td><td>one long life</td></tr>
+<tr><td>Known before</td><td>as little as possible</td><td>models have read about the game</td></tr></table>
+<p>Because its games are new, ARC-AGI-3 is better at separating reasoning from memory. In Rain World nobody designed a solution, and a plan that worked yesterday can fail today because two lizards met on the way.</p>
+<h3>Why there are several measures</h3>
+<p>The measures are easier to interpret together:</p>
+<table><tr><th>Result</th><th>Possible reading</th></tr>
+<tr><td>Good score, poor forecasts</td><td>Simple habits or knowledge of the game are enough for this part</td></tr>
+<tr><td>Good forecasts, poor score</td><td>It understands the situation but does not turn that into a plan</td></tr>
+<tr><td>Predicts itself but not the animals</td><td>It has learned how things move, and little about what the animals want</td></tr>
+<tr><td>Good score, wrong about its risk</td><td>It can play, but does not know its limits</td></tr>
+<tr><td>A simple script does as well</td><td>This part of the game does not need a model</td></tr></table>
+<h3>Limits</h3><ul>
+<li>It says nothing about sight or quick reactions, because the game waits.</li>
+<li>The models have read about Rain World, so part of what they do may be memory.</li>
+<li>The score counts days, not queries or money. So the number of queries always stands beside it.</li>
+<li>Each model has played one full run so far. Luck can move the result, and we do not know yet by how much.</li>
+<li>People learn a few moves in the first rooms of the game, such as the long leap. The runs so far, this one included, were not told about them. New runs (version 3) are, so do not compare the two directly.</li>
+<li>In the first three runs a fault of ours gave some things wrong names. That made them harder, so do not compare them directly with later ones.</li></ul></section>
+<div data-p="race">
+<section><h2>Score</h2><p class="soft">How far it got on the way to the end of the game, and in how many cycles. The bar shows only how far. The tab Rules explains it.</p><div id="agents"></div></section>
+<section><h2>Way to the end, by query</h2><svg id="chart" viewBox="0 0 360 204" role="img" aria-label="Completion of each agent by query"></svg><p id="tip">Touch the chart to read values.</p></section></div>
+</div>
+<footer id="foot"></footer>
+<template>This map is drawn from what the agent is told, in real time while it moves. The game stands still while the agent thinks. Grey areas are parts it has not seen yet. Blue rings: where it said it would be in the next 100 ticks. White line: its way in the last 10 seconds.</template>
+</main><script>
+const $=i=>document.getElementById(i),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),make=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let tab='best';try{tab=localStorage.tab||tab}catch(e){}
+let told=0,events=new Map(),mind=0,openName=null,savedV=null;
+const tabs=[...document.querySelectorAll('[role=tab]')],pick=t=>{tab=t;try{localStorage.tab=t}catch(e){}tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);panels()};
+tabs.forEach(b=>b.onclick=()=>pick(b.dataset.t));
+const WORDS=/(#.*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(def|class|return|if|elif|else|for|while|in|not|and|or|import|from|as|try|except|finally|with|lambda|break|continue|pass|None|True|False|raise|assert|global|is|yield)\b|\b(act|ask|ask_if|expect|foresee|forecast|predictor)(?=\()|\b(\d+(?:\.\d+)?)\b/g;
+function paint(el,code){const out=[];let i=0;for(const m of code.matchAll(WORDS)){if(m.index>i)out.push(code.slice(i,m.index));out.push(make('span',m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'a':'n',m[0]));i=m.index+m[0].length}out.push(code.slice(i));el.replaceChildren(...out)}
+const KIND={play:'Plays',write:'Saves a program',edit:'Changes a program',note:'Notes',python:'Computes',test:'Tests a predictor',wake:'Wakes up and guesses about the day',says:'Says',other:'Uses'};
+let painted=null;
+let bested=0;
+function bests(s){bested=s.version;
+  const card=x=>{const c=make('article','best'),v=make('video');v.controls=true;v.playsInline=true;v.preload='none';v.poster='still?i='+x.id;v.src='moment?i='+x.id;v.className=x.day||x.dark?'':'made';v.setAttribute('aria-label',x.title);
+    v.onplay=()=>{document.querySelectorAll('.best video').forEach(o=>o!==v&&o.pause());if(loud)$('sound').click()};
+    const h=make('h3','',x.title),t=make('p','',x.text);c.append(v,h,t);
+    if(x.plan)c.append(make('p','soft','Its plan: '+x.plan));
+    const m=[];if(x.query)m.push('Query '+x.query);if(x.hurt!=null)m.push(`It said ${x.hurt<.01&&x.hurt>0?'under 1':Math.round(x.hurt*100)}% chance of getting hurt`);m.push(x.length<60?Math.round(x.length)+' s':clockOf(x.length));c.append(make('p','soft',m.join(' · ')));return c};
+  const old=new Map([...document.querySelectorAll('.best')].map(c=>[c.dataset.id,c])),get=x=>{const c=old.get(x.id)||card(x);c.dataset.id=x.id;return c};       // keep a clip that is playing
+  const made=s.items.filter(x=>!x.day),days_=[...new Set(s.items.filter(x=>x.day).map(x=>x.day))];
+  $('films').replaceChildren(...made.length?[make('h2','','Edited films'),...made.map(get)]:[]);
+  if(days_.length)$('bests').replaceChildren(...days_.flatMap(d=>[make('h2','','Day '+d),...s.items.filter(x=>x.day===d).map(get)]))}
+function stories(s){told=s.version;const box=$('days'),had=new Map([...box.children].map(d=>[+d.dataset.d,d.open]));
+  $('sofar').textContent=s.sofar||'The first day has not been told yet.';
+  box.replaceChildren(...s.days.map((x,i)=>{const d=make('details'),m=make('summary');d.dataset.d=x.day;d.open=had.has(x.day)?had.get(x.day):i===0;m.append(make('b','','Day '+x.day),x.title);d.append(m,make('p','',x.story));
+    for(const f of x.finds){const c=make('div','find'),q=make('blockquote');q.append(make('span','','From its log'),f.quote);c.append(make('h3','',f.title),make('p','',f.text),q);d.append(c)}return d}))}
+function panels(){
+  const all=EVENTS().sort((a,b)=>a.key-b.key);
+  if(tab==='code'){const p=all.filter(e=>e.kind==='play').at(-1),mark=p&&p.id;
+    if(p&&mark!==painted){painted=mark;paint($('program'),p.body);$('out').hidden=$('outh').hidden=!p.out;$('out').textContent=p.out||''}
+    $('what').textContent=state()||live&&live.doing.doing==='play'?'Program that runs now':'Last program';
+    if(live){const key=JSON.stringify(live.programs)+openName;if($('programs').dataset.k!==key){$('programs').dataset.k=key;
+      $('programs').replaceChildren(...live.programs.map(([n,k,v,about])=>{const b=make('button');b.append(make('b','',n),make('span','',`${k}, version ${v}`),make('em','',about||'No description.'));b.setAttribute('aria-pressed',n===openName);b.onclick=()=>{openName=openName===n?null:n;savedV=null;panels()};return b}));
+      const o=live.programs.find(x=>x[0]===openName);$('saved').hidden=!o;
+      if(o&&savedV!==o[0]+o[2]){savedV=o[0]+o[2];fetch('program?name='+encodeURIComponent(o[0])).then(r=>r.ok?r.json():null).then(d=>{if(d&&openName===o[0])paint($('saved'),d.code)})}}}}
+  if(tab==='feed'){const box=$('feed'),had=new Map([...box.children].map(d=>[+d.dataset.k,d]));
+    box.replaceChildren(...all.reverse().map((e,i)=>{let d=had.get(e.key);if(d&&+d.dataset.id===e.id)return d;const was=d?d.open:false;d=make('details');d.dataset.k=e.key;d.dataset.id=e.id;d.open=was;
+      const m=make('summary');m.append(make('b','',KIND[e.kind]),e.title||(e.kind==='says'?e.body.slice(0,140):e.body.split('\n').find(l=>l.trim())||'').slice(0,140));d.append(m);
+      if(e.about)d.append(make('p','soft',e.about));
+      if(e.kind==='edit'){const p=make('pre');p.append(make('span','old',e.old.replace(/^/gm,'- ')),make('span','new',e.new.replace(/^/gm,'+ ')));d.append(p)}
+      else if(e.body){const p=make('pre');['play','write','python'].includes(e.kind)?paint(p,e.body):p.textContent=e.body;d.append(p)}
+      if(e.out){d.append(make('h3','','Result'));const p=make('pre');p.textContent=e.out;d.append(p)}return d}))}
+  if(tab==='live')senses()}
+const NS='http://www.w3.org/2000/svg',el=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const TAME=/^(Fly|SmallNeedleWorm|Overseer|LanternMouse|Cicada|Snail|JetFish|EggBug|Hazer|TubeWorm|Deer|GarbageWorm|Slugcat)/;
+const nearest=f=>{let b=null;for(const e of f.e)if(e[2]==='c'&&!e[4]&&!TAME.test(e[1]))for(const p of [e[3],...e[6]]){const d=Math.hypot(p[0]-f.p[0],p[1]-f.p[1])/20;if(!b||d<b[0])b=[d,e[1]]}return b};
+function senses(){
+  const end=shown||log.at(-1);if(!end)return;const last=LOG().filter(f=>f.t<=end.t&&f.t>end.t-2400),L=38,R=352,T=12,B=118,x=t=>R-(end.t-t)/2400*(R-L),y=d=>B-(B-T)*Math.min(30,d)/30,o=[el('rect',{x:L,y:y(5),width:R-L,height:B-y(5),fill:'#eb626330'})];
+  for(const d of [0,10,20,30])o.push(el('line',{x1:L,x2:R,y1:y(d),y2:y(d),stroke:'var(--line)'}),el('text',{x:L-6,y:y(d)+4,'text-anchor':'end'},d));
+  let d='',pen=false,now=null;for(const f of last){const n=nearest(f);now=n;if(n){d+=(pen?'L':'M')+x(f.t).toFixed(1)+','+y(n[0]).toFixed(1);pen=true}else pen=false}
+  o.push(el('path',{d,fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));if(now)o.push(el('circle',{cx:x(end.t),cy:y(now[0]),r:4,fill:now[0]<5?'var(--death)':'var(--ink)'}));
+  o.push(el('text',{x:L,y:B+17},'1 minute of play ago'),el('text',{x:R,y:B+17,'text-anchor':'end'},now?`now: ${now[1].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()}, ${Math.round(now[0])} tiles`:'now: none on the screen'));
+  $('near').replaceChildren(...o);
+  if(!live&&!state())return;const seen=state()?D.chunks.filter(c=>c.row<=end.r):null,r=seen?seen.slice(-80).map(c=>[c.n,c.hurt,c.die,!!c.harm]):live.risk,w=(R-L)/80,q=[],Y=v=>B-(B-T)*v;for(const v of [0,.5,1])q.push(el('line',{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:'var(--line)'}),el('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},v*100+'%'));
+  r.forEach(([n,h,,harm],i)=>{const X=L+(80-r.length+i)*w,t=Math.max(1.5,(B-T)*(h||0));q.push(el('rect',{x:X+.5,y:B-t,width:Math.max(1,w-1.4),height:t,rx:1,fill:'#8fa39c'}));if(harm)q.push(el('circle',{cx:X+w/2,cy:B+7,r:2.4,fill:'var(--death)'}))});
+  if(r.length)q.push(el('text',{x:L,y:B+25},`query ${r[0][0]}`),el('text',{x:R,y:B+25,'text-anchor':'end'},`query ${r.at(-1)[0]}`),el('circle',{cx:160,cy:B+21,r:3,fill:'var(--death)'}),el('text',{x:168,y:B+25},'it was hurt'));
+  $('risks').replaceChildren(...q);const sum=r.reduce((a,b)=>a+(b[1]||0),0),hit=r.filter(b=>b[3]).length;$('risktip').textContent=`Bars: its stated chance of getting hurt. In these ${r.length} queries it expected ${sum.toFixed(1)} and was hurt in ${hit}.`;
+  const g=seen?way_(end.r):live.route;if(g.length){const a=g[0][1],z=Math.max(a+1,g.at(-1)[2]),X=v=>4+(v-a)/(z-a)*352,k=[];g.forEach(([n,b,c],i)=>{const W=Math.max(1,X(i+1<g.length?g[i+1][1]:c)-X(b)-1.5);k.push(el('rect',{x:X(b),y:8,width:W,height:26,rx:3,fill:i===g.length-1?'var(--ink)':'#5d7a72'}));if(W>48)k.push(el('text',{x:X(b)+W/2,y:50,'text-anchor':'middle'},n))});$('route').replaceChildren(...k);
+    $('routetip').textContent=`${new Set(g.map(v=>v[0])).size} rooms in ${mmss(z-a)} of play, now in ${g.at(-1)[0]}. Wider means longer.`}}
+const way_=r=>{const o=[];for(const f of D.frames){if(f.r>r)break;const l=o.at(-1);if(!l||l[0]!==f.room)o.push([f.room,f.r,f.r]);else l[2]=f.r}return o};
+let queue=[],shown=null,seq=0,key=null,maps={},chunks=[],live=null,runs=[],still=0,asked=0,offline=false,cam=null;
+// Video from the game arrives as short clips, one for each stretch of play.
+const vids=[...document.querySelectorAll('video:not(#film)')];let clipId=0,films=[],front=0,playing=null,perS=20,lastFilm=0,log=[],view='game';try{localStorage.removeItem('view')}catch(e){}
+let lastMove=0;const opened=Date.now(),blind=()=>lastMove-(lastFilm||opened)>45000,video=()=>view==='game'&&!blind();      // blind: the game moves but no video arrives
+async function collect(d){perS=d.per_s;let fresh=d.clips.filter(c=>c[0]>clipId);if(d.clips.length&&d.clips.at(-1)[0]<clipId){fresh=d.clips}
+  if(state()){if(d.clips.length)clipId=d.clips.at(-1)[0];return}
+  if(!clipId||document.hidden)fresh=fresh.slice(-1);if(fresh.length)clipId=fresh.at(-1)[0];
+  for(const [id,a,b,t,u,n] of fresh){const r=await fetch('clip?id='+id,{signal:AbortSignal.timeout(15000)});if(r.ok){films.push({a,b,t,u,n,url:URL.createObjectURL(await r.blob()),sound:await hear(id)});lastFilm=Date.now()}}
+if(films.length>4)films.splice(0,films.length-2).forEach(f=>URL.revokeObjectURL(f.url));next()}
+// Previous day: a whole day as one film with sound. D: what the agent saw, wrote and expected on that day.
+let smooth=true,D=null,days=[],fetching=0,last_=[],kept=null;const film=$('film'),state=()=>smooth&&D;
+async function load(d,at){if(fetching)return;fetching=d;try{const r=await fetch('day?d='+d,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw 0;const x=await r.json();x.frames.forEach(f=>f.s=0);D=x;film.src='film?d='+d;film.muted=!loud;film.onloadedmetadata=()=>{if(at)film.currentTime=at};painted=null;last_=[];film.play().catch(()=>{});modes()}catch(e){}fetching=0}
+function modes(){const on=!!state();$('stage').classList.toggle('day',on);$('seek').hidden=!on;if(on){$('seekbar').max=D.length}else film.pause();$('speed').textContent=smooth?'Live':'Previous day';panels();draw()}
+function choose(){const d=days.at(-1);if(!smooth||!d||!D&&d<=waiting||D&&(D.d>=d||!film.ended&&film.currentTime>1))return;if(!D||D.d<d)load(d)}
+$('speed').onclick=()=>{smooth=!smooth;waiting=0;if(smooth){if(D&&film.ended&&D.d>=days.at(-1))film.currentTime=0;if(D)film.play().catch(()=>{});else choose()}events=new Map(kept||events);kept=null;painted=null;modes()};
+film.onended=()=>{if(days.at(-1)>D.d)load(days.at(-1));else{waiting=D.d;D=null;modes()}};let waiting=0;
+film.onclick=()=>film.paused?film.play():film.pause();
+$('seekbar').oninput=()=>{film.currentTime=+$('seekbar').value;last_=[]};
+const pieceAt=t=>{let a=0,b=D.pieces.length-1;while(a<b){const m=(a+b+1)>>1;D.pieces[m][0]<=t?a=m:b=m-1}return D.pieces[a]};
+function follow(){                      // keep the other panels in step with the film
+  const t=film.currentTime,p=pieceAt(t),k=p[2]+Math.min(1,Math.max(0,(t-p[0])/p[1]))*(p[3]-p[2]);let a=0,b=D.frames.length-1;while(a<b){const m=(a+b+1)>>1;D.frames[m].t<=k?a=m:b=m-1}
+  shown=D.frames[a];const e=D.events.filter(e=>e.v<=t+.05).slice(-80);if(e.length!==last_.length||e.at(-1)!==last_.at(-1)){last_=e;panels()}
+  if(document.activeElement!==$('seekbar')||!film.seeking)$('seekbar').value=t;$('at').textContent=`${clockOf(t)} / ${clockOf(D.length)}`}
+const clockOf=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const LOG=()=>state()?D.frames:log,EVENTS=()=>state()?last_:[...events.values()],CHUNKS=()=>state()?D.chunks:chunks,MAPS=()=>state()?D.maps:maps;
+function next(){if(playing||!films.length||state())return;const f=playing=films.shift(),v=vids[1-front],done=()=>{if(playing===f){playing=null;next()}};
+  v.onended=v.onerror=done;v.onplaying=()=>{if(playing!==f)return;vids[front].classList.remove('on');front=vids.indexOf(v);v.classList.add('on');ring(f,v)};
+  if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);v.src=v.dataset.url=f.url;v.playbackRate=films.length>1?1.5:1;v.play().catch(done)}
+// Phones pause videos on their own (screen off, power saving). Restart it, or skip to the next one if that fails.
+let stuck=0,was=-1;setInterval(()=>{if(!playing||document.hidden){stuck=0;was=-1;return}const v=vids.find(v=>v.dataset.url===playing.url),t=v?v.currentTime:-1;if(t!==was){was=t;stuck=0;return}
+  if(++stuck===2&&v)v.play().catch(()=>{});if(stuck>=5){stuck=0;was=-1;playing=null;next()}},1000);
+// Sound is played separately, because phones only autoplay muted videos. The tap on the button allows it.
+let loud=false,air=null,ringing=null;
+async function hear(id){if(!loud||!air)return null;try{const r=await fetch('clip?sound=1&id='+id,{signal:AbortSignal.timeout(8000)});return r.ok?await air.decodeAudioData(await r.arrayBuffer()):null}catch(e){return null}}
+function ring(f,v){if(ringing){try{ringing.stop()}catch(e){}ringing=null}if(!loud||state()||!f.sound||air.state!=='running'||document.hidden)return;const n=air.createBufferSource();n.buffer=f.sound;n.playbackRate.value=v.playbackRate;n.connect(air.destination);n.start(0,Math.min(v.currentTime,f.sound.duration));ringing=n}
+$('sound').onclick=()=>{loud=!loud;film.muted=!loud;$('sound').setAttribute('aria-pressed',loud);if(loud){air=air||new(window.AudioContext||window.webkitAudioContext)();air.resume()}else if(ringing){try{ringing.stop()}catch(e){}ringing=null}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ringing)try{ringing.stop()}catch(e){}}else if(loud&&air)air.resume()});
+// Full screen: use the browser's if it has one (iPhones do not), otherwise our own.
+const wide=on=>{$('stage').classList.toggle('full',on);document.body.classList.toggle('still',on);$('full').setAttribute('aria-pressed',on);draw()};
+$('full').onclick=()=>{const on=!$('stage').classList.contains('full'),e=$('stage');wide(on);
+  if(on){const ask=e.requestFullscreen||e.webkitRequestFullscreen;if(ask)Promise.resolve(ask.call(e)).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
+  else if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)};
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)wide(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')wide(false)});
+$('swap').onclick=()=>{view=view==='game'?'map':'game';draw()};
+async function poll(){
+  try{
+    const have=Object.entries(maps).map(([k,m])=>k+':'+m.v).join(','),r=await fetch(`now?after=${seq}&have=${encodeURIComponent(have)}${document.hidden?'':'&video=1'}${!document.hidden&&loud?'&sound=1':''}&seen=${mind}&story=${told}&best=${bested}`,{signal:AbortSignal.timeout(12000)});
+    if(r.status===401){location.reload();return}if(!r.ok)throw 0;const d=await r.json();offline=false;asked=Date.now();
+    if(d.story)stories(d.story);if(d.best)bests(d.best);live=d.live;runs=d.runs;days=d.days||[];choose();
+    if(live){if(live.key!==key||live.seq<seq){if(key&&live.key!==key){events=new Map();log=[];mind=0}key=live.key;queue=[];if(live.seq<seq){seq=0;maps={}}shown=null}
+      Object.assign(maps,live.maps);const more=live.frames.filter(f=>f.s>seq);if(more.length)lastMove=Date.now();queue.push(...(seq?more:more.slice(-60)));log=log.concat(more).slice(-5000);for(const e of live.events)events.set(e.key,e);if(live.mind<mind||events.size>90)events=new Map([...events].slice(-80));mind=live.mind;seq=live.seq;chunks=live.chunks;still=live.still;if(queue.length>500)queue=queue.slice(-200)}
+    if(!shown&&queue.length)shown=queue.shift();agents();chart();draw();panels();await collect(d)
+  }catch(e){offline=true}
+  setTimeout(poll,document.hidden?5000:900)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)queue=queue.slice(-60)});
+const mmss=t=>{t=Math.max(0,Math.floor(t/40));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+let last=0,due=0,drawn=-1e9;
+function tick(now){
+  requestAnimationFrame(tick);const dt=Math.min(100,now-last);last=now;due+=dt/50*(queue.length>120?2:1);
+  let moved=false;while(due>=1){due--;if(queue.length){const f=queue.shift();if(!state()){shown=f;moved=true}}}
+  if(!queue.length)due=Math.min(due,1);
+  if(moved||now-drawn>300){drawn=now;draw()}}
+function draw(){
+  const c=$('c'),w=c.clientWidth,h=c.clientHeight,q=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*q)||c.height!==Math.round(h*q)){c.width=w*q;c.height=h*q}
+  const g=c.getContext('2d');g.setTransform(q,0,0,q,0,0);g.fillStyle=css('--deep');g.fillRect(0,0,w,h);
+  const on=state()?view==='game':video(),secs=still+Math.round((Date.now()-asked)/1000);
+  $('wait').textContent=offline?'No connection to the server. Trying again…':!live?asked?'Nobody is playing right now.':'Connecting…':queue.length?'':live.phase==='night'?`It is night: improving its programs (${secs} s)`:live.doing.doing==='thinking'?`Thinking (${live.doing.since+Math.round((Date.now()-asked)/1000)} s${live.doing.tokens?', about '+live.doing.tokens+' tokens':''})`:live.doing.doing==='tool'?'Working on its programs or notes':secs<15?`Its program is running (${secs} s)`:`Its program is taking long (${secs} s). One that never ends is stopped`;if(on&&live&&!lastFilm)$('wait').textContent='The picture comes with its next move';$('wait').hidden=!$('wait').textContent;$('wait').style.display=$('wait').hidden?'none':'';
+  const word=view==='game'?'Map':'Game';if($('swap').textContent!==word)$('swap').textContent=word;$('stage').classList.toggle('map',!on);
+  $('foot').textContent=state()?`Day ${D.d} as a film: normal speed, with sound, and without the pauses in which the agent thinks. The agent plays day ${runs.filter(r=>r.status==='playing').map(r=>r.day).at(-1)||'?'} now: press Live to see it.`:on?smooth?`${waiting?`Day ${waiting} is over. The film of the next day starts by itself when that day is finished.`:'This is live. The first film of a whole day starts by itself when the day is finished.'} The game stands still while the agent thinks.`:"Live: the game's own picture, a few seconds late. The game stands still while the agent thinks.":(blind()?'No pictures of the game right now. ':'')+document.querySelector('template').innerHTML;
+  if(state()){$('wait').style.display='none';follow()}else if(on){const v=vids[front];if(playing){$('wait').style.display='none';const t=playing.a+v.currentTime*40;shown=log.reduce((a,b)=>a&&Math.abs(a.t-t)<=Math.abs(b.t-t)?a:b,null)||shown}}
+  if(!live&&!state()){$('who').textContent='RainBench';$('facts').textContent='';return}
+  const f=shown;if(!f)return;
+  $('who').textContent=`${live?live.name:'RainBench'}, day ${f.d}, ${f.room}${f.pipe?' (pipe)':''}`;$('facts').textContent=`food ${f.food}/${f.need}  karma ${f.karma}/${f.cap}  rain ${mmss(f.rain)}`;
+  const cs=CHUNKS(),k=cs.find(x=>x.day===f.d&&x.row<=f.r&&f.r<=x.row+x.ticks)||cs.at(-1);
+  if(k){$('plan').textContent=k.plan||'–';$('risk').textContent=`Query ${k.n}. It says: ${Math.round(k.hurt*100)}% chance of getting hurt now, ${Math.round(k.die*100)}% of dying today.`}
+  pad(f);
+  if(on)return;
+  const s=Math.max(w/900,h/560),m=MAPS()[f.room],sameRoom=cam&&cam.room===f.room;
+  if(!sameRoom)cam={room:f.room,x:f.p[0],y:f.p[1]};cam.x+=(f.p[0]-cam.x)*.12;cam.y+=(f.p[1]-cam.y)*.12;
+  let cx=cam.x,cy=cam.y;if(m){const W=m.width*20,H=m.height*20,a=w/2/s,b=h/2/s;cx=W<2*a?W/2:Math.min(W-a,Math.max(a,cx));cy=H<2*b?H/2:Math.min(H-b,Math.max(b,cy))}
+  const X=x=>w/2+(x-cx)*s,Y=y=>h/2-(y-cy)*s,T=20*s;
+  if(m)for(let r=0;r<m.height;r++){const row=m.tiles[r],y0=Y((m.height-r)*20);if(y0>h||y0+T<0)continue;
+    for(let i=0;i<row.length;i++){const t=row[i],x=Math.round(X(i*20)),y=Math.round(Y((m.height-r)*20)),A=Math.round(X(i*20+20))-x,T=Math.max(A,Math.round(Y((m.height-r-1)*20))-y);if(t==='#'||x>w||x+T<0)continue;
+      g.fillStyle=t==='?'?'#1c2423':css('--air');g.fillRect(x,y,T,T);g.fillStyle=css('--deep');g.strokeStyle='#8fa39c';g.lineWidth=Math.max(1,2.2*s);
+      if(t==='/'){const L=row[i-1]==='#',up=(m.tiles[r+1]||'')[i]!=='#'&&(m.tiles[r-1]||'')[i]==='#',e=up?y:y+T,o=up?y+T:y;g.beginPath();g.moveTo(x,e);g.lineTo(x+T,e);g.lineTo(L?x:x+T,o);g.fill()}
+      if(t==='_'){g.fillStyle='#8fa39c';g.fillRect(x,y,T,Math.max(1.5,4*s))}
+      if('|+'.includes(t)){g.beginPath();g.moveTo(x+A/2,y);g.lineTo(x+A/2,y+T);g.stroke()}
+      if('-+'.includes(t)){g.beginPath();g.moveTo(x,y+T/2);g.lineTo(x+T,y+T/2);g.stroke()}
+      if(t==='O'){g.strokeStyle=css('--ink');g.strokeRect(x+T*.2,y+T*.2,T*.6,T*.6)}
+      if(t==='w'){g.fillStyle='#6f9a4d';g.fillRect(x,y+T*.4,T,T*.6)}}}
+  g.lineCap=g.lineJoin='round';
+  const way=LOG().filter(a=>a.room===f.room&&!a.pipe&&a.t<=f.t&&a.t>f.t-400);for(let i=1;i<way.length;i++)if(way[i].t-way[i-1].t<12){g.strokeStyle=`rgba(237,240,234,${.5*(1-(f.t-way[i].t)/400)})`;g.lineWidth=Math.max(1.5,3*s);g.beginPath();g.moveTo(X(way[i-1].p[0]),Y(way[i-1].p[1]));g.lineTo(X(way[i].p[0]),Y(way[i].p[1]));g.stroke()}
+  if(k&&k.meant&&k.day===f.d&&k.room===f.room){const ps=typeof k.meant[0]==='number'?[k.meant]:k.meant;g.strokeStyle='#5fc4ff';g.lineWidth=2;for(const a of ps.slice(0,32))if(Array.isArray(a)&&a.length===2){g.beginPath();g.arc(X(a[0]),Y(a[1]),7,0,7);g.stroke()}}g.textAlign='center';g.font='13px system-ui';
+  const names=[];for(const [name,type,kind,p,dead,food,body] of f.e){const x=X(p[0]),y=Y(p[1]);if(x<-60||x>w+60||y<-60||y>h+60)continue;
+    if(kind==='i'){g.fillStyle=food?'#e0c14f':'#94a39d';g.beginPath();g.arc(x,y,Math.max(2,4.5*s),0,7);g.fill();continue}
+    const small=/Fly|Needle|Overseer|Spider|Leech/.test(type)&&!/Big/.test(type);g.strokeStyle=g.fillStyle=dead?'#7a8682':small?'#c9d2cd':'#f0913f';
+    if(body.length>1){g.lineWidth=Math.max(2,(small?5:13)*s);g.beginPath();body.forEach((b,i)=>i?g.lineTo(X(b[0]),Y(b[1])):g.moveTo(X(b[0]),Y(b[1])));g.stroke()}
+    else{g.beginPath();g.arc(x,y,Math.max(2.5,(small?5:10)*s),0,7);g.fill()}
+    if(!small){const t=type.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()+(dead?', dead':'');let ty=y-18;while(names.some(n=>Math.abs(n[0]-x)<95&&Math.abs(n[1]-ty)<16))ty-=16;names.push([x,ty]);g.lineWidth=3;g.strokeStyle='#0d1211';g.strokeText(t,x,ty);g.fillStyle='#fff';g.fillText(t,x,ty)}}
+  if(!f.pipe){g.strokeStyle=f.alive?'#fff':css('--death');g.lineWidth=Math.max(5,14*s);g.beginPath();g.moveTo(X(f.q[0]),Y(f.q[1]));g.lineTo(X(f.p[0]),Y(f.p[1])+.1);g.stroke();
+    const t=!f.alive?'dead':f.held?'caught':'';if(t){g.font='600 15px system-ui';g.lineWidth=4;g.strokeStyle='#0d1211';g.strokeText(t,X(f.p[0]),Y(f.p[1])-20);g.fillStyle=css('--death');g.fillText(t,X(f.p[0]),Y(f.p[1])-20)}}}
+const count=(n,w)=>n+" "+w+(n===1?"":"s");
+function pad(f){const [x,y,j,t,g]=f.act,on=v=>v?'#edf0ea':'#0d1211c7',k=[on(y>0),on(y<0),on(x<0),on(x>0),j,t,g].join();if($('pad').dataset.k===k)return;$('pad').dataset.k=k;
+  const v=el('svg',{viewBox:'0 0 60 60'});[['M22,20v-16h16v16l-8,7z',y>0],['M22,40v16h16v-16l-8,-7z',y<0],['M20,22h-16v16h16l7,-8z',x<0],['M40,22h16v16h-16l-7,-8z',x>0]].forEach(([d,o])=>v.append(el('path',{d,fill:on(o),stroke:'#46605a'})));
+  $('pad').replaceChildren(v,...[['jump',j],['throw',t],['grab',g]].map(([n,o])=>make('span',o?'on':'',n)))}
+function agents(){
+  const box=$('agents');box.replaceChildren(...[...runs].reverse().map(r=>{const a=make('div','agent'),n=make('b'),i=make('i');i.style.background=`var(--${r.model})`;n.append(i,r.name);
+    if(r.status==='waiting'){a.append(n,make('span','soft','waits for its turn'));return a}
+    a.append(n,make('span','big',((r.score||0)*100).toFixed(1)+'%'));
+    a.append(make('span','soft',r.status==='playing'?`playing, day ${r.day}`:'finished'),make('span','soft',`${(r.completion*100).toFixed(1)}% of the way in ${count(r.cycles||r.day,'cycle')}`));
+    const t=make('div','track'),b=make('i');b.style.cssText=`width:${r.completion*100}%;background:var(--${r.model})`;t.append(b);t.className='track';a.append(t);
+    a.append(make('span','soft wide',`${r.n} of ${r.of} queries used. ${r.rooms_left} of ${r.of_rooms} rooms to go. ${r.rooms} rooms seen, ${count(r.deaths,"death")}, ${count(r.sleeps,"night")} slept safely.`));return a}))}
+const L=38,R=350,B=162,TOP=12;let marked=null;pick(tabs.some(b=>b.dataset.t===tab)?tab:'best');
+function chart(){
+  const rs=runs.filter(r=>r.history&&r.history.length&&r.of>=1000),anyLive=rs.some(r=>r.status==='playing'),bestOf=m=>rs.filter(r=>r.model===m).reduce((a,b)=>b.completion>a.completion?b:a),max=Math.max(.05,...rs.map(r=>r.completion)),most=Math.max(1000,...rs.map(r=>r.n)),span=most<=1000?1000:Math.min(...[1500,2000,3000,4000,5000,6000,8000,10000,1e9].filter(v=>v>=most)),step=max>.5?.2:max>.2?.1:.05,top=Math.ceil(max/step+.2)*step,x=n=>L+(R-L)*n/span,y=v=>B-(B-TOP)*v/top,s=$('chart'),out=[];
+  chart.span=span;
+  for(let v=0;v<=top+1e-9;v+=step)out.push(el('line',{x1:L,x2:R,y1:y(v),y2:y(v),stroke:css('--line')}),el('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},Math.round(v*100)+'%'));
+  for(const n of[0,span/2,span])out.push(el('text',{x:x(n),y:B+17,'text-anchor':n?n===span?'end':'middle':'start'},n));
+  for(const r of rs){let d=`M${x(0)},${y(0)}`,o=0;for(const [n,v] of r.history){d+=`L${x(n)},${y(o)}L${x(n)},${y(v)}`;o=v}out.push(el('path',{d,fill:'none',stroke:`var(--${r.model})`,'stroke-width':r.status==='playing'?3:1.6,'stroke-opacity':r.status==='playing'||!anyLive?1:.55,'stroke-linejoin':'round'}));
+    for(const n of r.died_at){const v=at(r,n);out.push(el('circle',{cx:x(n),cy:y(v),r:4,fill:'var(--death)',stroke:'var(--bg)','stroke-width':2}))}
+    if(r.status==='playing'||bestOf(r.model)===r)out.push(el('text',{x:Math.min(R,x(r.n)),y:y(r.completion)-9,'text-anchor':r.n>span*.15?'end':'start',style:'fill:var(--ink)'},r.name))}
+  if(rs.length)out.push(el('circle',{cx:L+4,cy:B+34,r:4,fill:'var(--death)'}),el('text',{x:L+13,y:B+38},'a death'));
+  if(marked!=null)out.push(el('line',{x1:x(marked),x2:x(marked),y1:TOP,y2:B,stroke:css('--soft')}));
+  s.replaceChildren(...out);
+  if(marked!=null)$('tip').textContent=`Query ${marked}: `+rs.map(r=>r.name+' '+(marked<=r.n?(at(r,marked)*100).toFixed(1)+'%':'not there yet')).join(', ')}
+const at=(r,n)=>{let v=0;for(const [k,x] of r.history)if(k<=n)v=x;return v};
+const point=e=>{const b=$('chart').getBoundingClientRect(),u=(e.clientX-b.left)/b.width*360;chart.span&&(marked=Math.round(Math.min(chart.span,Math.max(0,(u-L)/(R-L)*chart.span))));chart()};
+$('chart').addEventListener('pointerdown',point);$('chart').addEventListener('pointermove',point);
+poll();requestAnimationFrame(tick);
+</script></body></html>

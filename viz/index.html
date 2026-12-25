@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RainBench field notes</title>
+<meta name="claude:search" content="Data story about language models playing the game Rain World by writing programs. A replayable map shows a long run by each of three models, followed by charts that compare progress, stated risk, forecasts, lizard behaviour and the programs they wrote. Dark, rainy look. Also: benchmark report, run replay, data visualization.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#141a19;--deep:#0d1211;--air:#33423f;--air2:#46605a;--ink:#edf0ea;--soft:#a9b5af;--line:#2a3533;--death:#eb6263;--rest:#d28e05;--opus:#338ced;--sonnet:#e76624;--haiku:#00a888}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
+h1,h2{font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h3{font-weight:500;font-size:22px;margin:44px 0 0}
+h1{font-size:clamp(32px,5vw,52px);max-width:20ch}
+h2{font-size:clamp(25px,3.2vw,36px);max-width:26ch}
+p{max-width:64ch;margin:12px 0 0;color:var(--soft)}
+p b,figcaption b{color:var(--ink);font-weight:500}
+.band{padding:clamp(34px,5vw,72px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.dark{background:var(--deep)}
+.hero{padding-bottom:28px;background:var(--deep)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 48px;align-items:end}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:0}
+.facts div{display:grid}.facts dt{order:2;color:var(--soft);font-size:15px;line-height:1.25;max-width:22ch}.facts dd{margin:0;font-size:38px;line-height:1.1;font-weight:500}
+#map{display:block;width:100%;margin-top:22px;touch-action:pan-y}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}.pick button{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--air2)}.pick button[aria-pressed=true]{background:var(--ink);color:#141a19}.pick i,.key i.l{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.play{display:flex;gap:14px;align-items:center;padding:6px 0 0}
+button{font:500 16px Jost,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--ink);color:#141a19;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+input[type=range]{flex:1;height:44px;accent-color:var(--ink);margin:0}
+#now{min-height:52px;margin:0;color:var(--ink);max-width:none}
+#strip{display:block;width:100%;height:120px}
+svg{display:block;width:100%;overflow:visible}
+svg text{font:400 14px Jost,sans-serif;fill:var(--soft)}svg text.k{fill:var(--ink);font-weight:500}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 56px;margin-top:30px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:30px}
+#way{margin-top:26px}figure{margin:0}figcaption{font-size:16px;color:var(--soft);line-height:1.4;margin-bottom:12px}figcaption b{display:block;font-size:19px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;color:var(--soft);margin:12px 0 4px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}.key i.sq{border-radius:2px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:2px 14px;align-items:center;margin-top:14px;font-size:16px}.bar div{display:flex;gap:2px;height:22px}.bar div span{height:100%;border-radius:2px;font-size:14px;line-height:22px;padding-left:6px;color:#fff;white-space:nowrap}
+canvas.m{width:100%;display:block}
+#tip{position:fixed;pointer-events:none;background:#edf0ea;color:#141a19;font-size:15px;line-height:1.35;padding:7px 11px;border-radius:4px;max-width:290px;opacity:0;z-index:9}
+.note{font-size:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;margin-top:14px;font-size:15px;min-width:560px}td,th{text-align:left;padding:7px 18px 7px 0;border-bottom:1px solid var(--line);font-weight:400}th{color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}
+ul{padding-left:20px;color:var(--soft);max-width:70ch;margin:14px 0 0}li{margin:8px 0}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}.facts dd{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+  <div class="top">
+    <div><h1>Three models, 1,000 queries each</h1>
+    <p>Opus 5.6, Sonnet 5.6 and Haiku 5.5 each had 1,000 queries to get as far as they could in Rain World. They get no images. They read positions and write programs that move the slugcat. The white trail shows where it went. Opus and Sonnet made it through the first gate, Haiku did not.</p></div>
+    <dl class="facts" id="facts"></dl>
+  </div>
+  <div class="pick" role="group" aria-label="Which run to show" id="pick"></div>
+  <canvas id="map" role="img" aria-label="Map of the region Outskirts with the path of the run, the shelters where it slept and the places where it died"></canvas>
+  <div class="play"><button id="go">Play</button><input id="at" type="range" min="1" step="1" aria-label="Query"></div>
+  <p id="now" aria-live="off"></p>
+  <canvas id="strip" role="img" aria-label="Stated chance of dying that day, for each query"></canvas>
+</div></header>
+
+<section class="band"><div class="in">
+  <h2 id="h-way"></h2>
+  <p>Beating the game takes 114 rooms from the start by the shortest route. Each line shows the closest a model had come to the end. Rooms that a lizard carried it through do not count. Crosses are deaths, after which it wakes in the last shelter where it slept.</p>
+  <svg id="way" height="340"></svg>
+</div></section>
+
+<section class="band dark"><div class="in">
+  <h2>Stated risk and what happened</h2>
+  <p>Before each query the model states two chances: getting hurt right now, and dying before the day is over. If its numbers were right, they would add up to about what happened. All three expected to be hurt more often than they were, and to die less often than they did.</p>
+  <div class="two">
+    <figure><figcaption><b>Hurt far less often than they said</b>Queries in which it was hurt, of 1,000</figcaption><svg id="hurt" height="250"></svg></figure>
+    <figure><figcaption><b>Dead far more often than they said</b>Days that ended in death, of all finished days</figcaption><svg id="die" height="250"></svg></figure>
+  </div>
+  <div class="key" style="margin-top:34px"><span><i style="background:var(--death)"></i>the day ended in death</span><span><i style="background:var(--rest)"></i>it slept safely</span><span><i style="background:var(--soft)"></i>the queries ran out</span></div>
+  <div class="three" id="days" style="margin-top:10px"></div>
+  <p class="note">Average stated chance of dying, for each day.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Forecast errors</h2>
+  <p>The score is the squared error compared with always answering the average. At 1 a forecast is worth no more than the average; at 0 it is perfect. The bars are one standard error to each side. Opus predicts its own movement well. None of the models predicts the animals much better than the average does.</p>
+  <div class="key" id="who"></div>
+  <svg id="score"></svg>
+  <h3>Predicted and actual position</h3>
+  <p>Each dot is one forecast. The centre is where the slugcat really was when the query ended. Only queries in which it moved more than 2 tiles count.</p>
+  <div class="three" id="darts"></div>
+  <p class="note">The rings are 5 and 10 tiles away. Forecasts further off than 15 tiles sit at the edge.</p>
+</div></section>
+
+<section class="band dark"><div class="in">
+  <h2 id="h-kinds"></h2>
+  <p>Brighter rooms are where a model began more of its queries. All three started in the same shelter with the same rules. This is the first region only.</p>
+  <div class="three" id="kinds"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>What the lizards believed</h2>
+  <p>The game keeps each creature's own idea of where the slugcat is. The models never see it and are scored on guessing it. This is one look per second, over all runs, while a lizard was on screen.</p>
+  <div class="two">
+    <figure><figcaption><b>Green lizards: how often they hunt, by distance</b>Share of looks in which it was hunting the slugcat, by distance</figcaption><svg id="near" height="270"></svg></figure>
+    <figure><figcaption><b id="c-wrong"></b>How far its idea was from the truth</figcaption>
+      <div class="key"><span><i class="sq" style="background:#9dc8f7"></i>within 3 tiles</span><span><i class="sq" style="background:#338ced"></i>3 to 10 tiles</span><span><i class="sq" style="background:#1757ac"></i>more than 10</span></div>
+      <div id="wrong"></div><p class="note">The other lizards were met less often, and mostly when they were already close.</p></figure>
+  </div>
+</div></section>
+
+<section class="band dark"><div class="in">
+  <h2 id="h-bank"></h2>
+  <p>A model can save a program and call it again later. The rest of the time it steers by hand, one short program at a time.</p>
+  <div id="share"></div>
+  <h3>The programs that Opus wrote</h3>
+  <p>Each row is one program, and a dot is a new version. Most of them are ways to cross rooms or get past a lizard.</p>
+  <div class="key"><span><i style="background:var(--opus)"></i>acts</span><span><i style="background:var(--sonnet)"></i>predicts</span></div>
+  <svg id="bank"></svg>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Limits</h2>
+  <ul>
+    <li><b>One run per model.</b> Opus and Sonnet ended one room apart, so this does not show which of them is better. A second run could look different.</li>
+    <li><b>The game does not repeat itself exactly.</b> The same start and the same moves drift apart after a while, so even the same choices can end differently.</li>
+    <li><b>A correction:</b> an earlier version of this page gave Opus 15.8% of the way. A blue lizard had carried it through the last of those rooms, which now do not count. The right number is 12.3%.</li>
+    <li><b>A bug made all three runs harder.</b> After a new day, some things kept the names of other things, so a “DangleFruit” could be a spear. The type of each thing was still shown correctly. 22% of the things that Opus saw had a wrong name, 8% for Sonnet and 29% for Haiku, which wrote that several items it chased were not food. This is fixed for all later runs.</li>
+    <li>Starving counts as a death. Haiku starved once.</li>
+    <li>On the maps, rooms are drawn larger than their distances so that the paths can be seen. The lizard charts also use shorter runs from earlier tests.</li>
+  </ul>
+  <details><summary>The numbers as a table</summary><div class="scroll"><table id="table"></table></div></details>
+</div></section>
+<div id="tip" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pct=x=>Math.round(x*100)+'%';
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(s[(n-1)>>1]+s[n>>1])/2:NaN};
+const tip=$('tip');
+addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(!t){if(e.target.id!=='map'&&e.target.id!=='strip')tip.style.opacity=0;return}say(e,t.dataset.t)});
+function say(e,text){tip.textContent=text;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-10,Math.max(8,e.clientX+14))+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'}
+const watch=(el,f)=>{const ro=new ResizeObserver(()=>f(el.clientWidth));ro.observe(el)};
+
+fetch('data.json').then(r=>r.json()).then(D=>{
+const V=['opus-5-6','sonnet-5-6','haiku-5-5'].map(k=>D.runs['full-'+k]),who=['Opus','Sonnet','Haiku'],N=1000,G=D.geometry;let F=V[0];
+const C=[css('--opus'),css('--sonnet'),css('--haiku')];
+const last=(r,d)=>r.day_of.lastIndexOf(d)+1,killer=d=>!d.by||d.by==='unknown'?'a predator':d.by==='hunger'?'hunger':'a '+d.by.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
+const lastQ=d=>last(F,d);
+
+function facts(){const r=F,by={};r.deaths.forEach(d=>by[killer(d)]=1);
+  $('facts').innerHTML=[[(r.done.completion*100).toFixed(1)+'%','of the way to the end'],[r.rooms,'rooms reached'],[r.deaths.length,'deaths in '+r.ends.length+' finished days'],[r.sleeps.length,'safe nights']].map(([a,b])=>`<div><dt>${b}</dt><dd>${a}</dd></div>`).join('')}
+
+// ---- the map
+const BIG=1.42,TALL=1.5;Object.values(G).forEach(g=>{if(g.at)g.at[1]*=TALL});
+const all=Object.entries(G).filter(([,g])=>g.at),seenAny=all.filter(([k])=>V.some(r=>k in r.first_seen));let own=[];
+const box=list=>list.reduce((b,[,g])=>[Math.min(b[0],g.at[0]-g.w/2*BIG),Math.min(b[1],g.at[1]-g.h/2*BIG),Math.max(b[2],g.at[0]+g.w/2*BIG),Math.max(b[3],g.at[1]+g.h/2*BIG)],[1e9,1e9,-1e9,-1e9]);
+const B=box(seenAny);
+const shape=(g,s)=>{const c=document.createElement('canvas');c.width=Math.ceil(g.w*s);c.height=Math.ceil(g.h*s);const x=c.getContext('2d');x.fillStyle='#fff';g.rows.forEach((r,j)=>{for(let i=0;i<g.w;){if(r[i]==='1'){i++;continue}let k=i;while(k<g.w&&r[k]!=='1')k++;x.fillRect(i*s,j*s,(k-i)*s,s);i=k}});return c};
+const tint=(c,color)=>{const o=document.createElement('canvas');o.width=c.width;o.height=c.height;const x=o.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=color;x.fillRect(0,0,o.width,o.height);return o};
+const canvas=(el,h)=>{const r=Math.min(2,devicePixelRatio||1);el.width=el.clientWidth*r;el.height=h*r;el.style.height=h+'px';const x=el.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,el.clientWidth,h);return x};
+const place=(w,b,pad=6)=>{const s=(w-2*pad)/(b[2]-b[0]);return{s,h:(b[3]-b[1])*s+2*pad,r:s*BIG,x:(k,a)=>pad+(G[k].at[0]+(a-G[k].w/2)*BIG-b[0])*s,y:(k,a)=>pad+(b[3]-(G[k].at[1]+(a-G[k].h/2)*BIG))*s}};
+let q=N,base=null,m=null;
+const mapEl=$('map');
+function ground(){
+  own=all.filter(([k])=>k in F.first_seen);
+  const w=mapEl.clientWidth;m=place(w,B,8);base=document.createElement('canvas');const r=Math.min(2,devicePixelRatio||1);base.width=w*r;base.height=m.h*r;base.r=r;base.sh={};
+  own.forEach(([k,g])=>{const s=shape(g,Math.max(2,Math.ceil(m.r*r)));base.sh[k]=[tint(s,'#33423f'),tint(s,g.shelter?'#8a641a':'#46605a')]});
+}
+function drawMap(){
+  if(!m)return;const x=canvas(mapEl,m.h);
+  x.strokeStyle='#33423f';x.lineWidth=1.5;
+  for(const[a,b,ax,ay,bx,by]of D.links||[])if(G[a]&&G[b]&&(F.first_seen[a]||1e9)<=q&&(F.first_seen[b]||1e9)<=q){x.beginPath();x.moveTo(m.x(a,ax+.5),m.y(a,ay+.5));x.lineTo(m.x(b,bx+.5),m.y(b,by+.5));x.stroke()}
+  const here=F.room_of[q-1];
+  own.forEach(([k,g])=>{if(F.first_seen[k]>q)return;x.globalAlpha=.92;x.drawImage(base.sh[k][k===here||g.shelter?1:0],m.x(k,0),m.y(k,g.h),g.w*m.r,g.h*m.r);x.globalAlpha=1});
+  let end=null;x.lineJoin='round';
+  const dayNow=F.day_of[q-1];
+  F.path.forEach((pts,d)=>{x.beginPath();x.strokeStyle=d+1===dayNow?'rgba(255,255,255,.95)':'rgba(255,255,255,.3)';x.lineWidth=d+1===dayNow?1.6:1;let o=null;
+    for(const p of pts){if(p[3]>q||!G[p[0]]||!G[p[0]].at)continue;const a=m.x(p[0],p[1]),b=m.y(p[0],p[2]);if(o&&o[0]===p[0])x.lineTo(a,b);else x.moveTo(a,b);o=p;end=p}x.stroke()});
+  const big=mapEl.clientWidth>620;
+  if(!big){x.font='400 14px Jost, sans-serif';x.fillStyle='#a9b5af';x.textBaseline='alphabetic';x.fillText('Red crosses: deaths, with the day',8,m.h-8)}
+  x.font=`500 ${big?15:13}px Jost, sans-serif`;x.textBaseline='middle';
+  const put=(text,a,b,color)=>{const w=x.measureText(text).width;const left=a+w+18>mapEl.clientWidth;x.fillStyle='rgba(13,18,17,.82)';x.fillRect(left?a-w-17:a+10,b-10,w+8,20);x.fillStyle=color;x.fillText(text,left?a-w-13:a+14,b+1)};
+  const spots={};
+  F.deaths.forEach(d=>{if(lastQ(d.day)>q||!G[d.room])return;(spots[d.room]=spots[d.room]||[]).push(d)});
+  Object.values(spots).forEach(list=>{list.forEach(d=>{const a=m.x(d.room,d.p[0]),b=m.y(d.room,d.p[1]);x.strokeStyle='#0d1211';x.lineWidth=7;cross(x,a,b,6);x.strokeStyle='#eb6263';x.lineWidth=3;cross(x,a,b,6)});
+    const d=list[0];put((big?'died, day ':'')+list.map(e=>e.day).join(big?' and ':', '),m.x(d.room,d.p[0]),m.y(d.room,d.p[1])-(big?16:14),'#edf0ea')});
+  const slept={};F.sleeps.forEach(d=>{if(lastQ(d.day)<=q)(slept[d.room]=slept[d.room]||[]).push(d.day)});
+  if(big)Object.entries(slept).forEach(([k,v])=>{if(G[k])put('slept, day '+v.join(' and '),m.x(k,G[k].w*.55),m.y(k,G[k].h*.5)+(big?22:18),'#edf0ea')});
+  if(/^HI/.test(here)||/^GATE/.test(here)){const t=/^HI/.test(here)?'Now in the second region, which is not drawn':'Now in the gate to the second region';x.font=`500 ${big?16:14}px Jost, sans-serif`;x.fillStyle='rgba(13,18,17,.88)';x.fillRect(2,2,x.measureText(t).width+16,28);x.fillStyle='#edf0ea';x.fillText(t,10,17)}
+  else if(end){const a=m.x(end[0],end[1]),b=m.y(end[0],end[2]);x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.arc(a,b,11,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(a,b,4.5,0,7);x.fill()}
+}
+function cross(x,a,b,r){x.lineCap='round';x.beginPath();x.moveTo(a-r,b-r);x.lineTo(a+r,b+r);x.moveTo(a-r,b+r);x.lineTo(a+r,b-r);x.stroke()}
+mapEl.addEventListener('pointermove',e=>{const r=mapEl.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top;const hit=own.filter(([k,g])=>F.first_seen[k]<=q&&a>=m.x(k,0)&&a<=m.x(k,g.w)&&b>=m.y(k,g.h)&&b<=m.y(k,0)).pop();if(!hit){tip.style.opacity=0;return}
+  const n=F.room_of.slice(0,q).filter(k=>k===hit[0]).length;say(e,`${hit[0]}: first seen at query ${F.first_seen[hit[0]]}, ${n} queries begun here`)});
+
+// ---- the strip under it
+const strip=$('strip');
+function drawStrip(){
+  const w=strip.clientWidth,h=120,x=canvas(strip,h),X=i=>8+(w-16)*(i-1)/(N-1),Y=v=>h-34-v*(h-56);
+  x.font='400 14px Jost, sans-serif';x.fillStyle=css('--soft');x.fillText('Stated chance of dying that day',8,13);
+  for(const v of[0,.5]){x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();x.moveTo(8,Y(v));x.lineTo(w-8,Y(v));if(v){x.lineTo(w-8,18)}x.stroke();if(v)x.fillText('50%',w-8-x.measureText('50%').width,13)}
+  F.risk.forEach((r,i)=>{if(!r)return;x.fillStyle=i+1<=q?'#edf0ea':'#4a5754';x.fillRect(X(i+1),Y(r[1]),Math.max(1,(w-16)/N-.4),Y(0)-Y(r[1]))});
+  F.risk.forEach((r,i)=>{if(r&&r[2]){x.fillStyle='#eb6263';x.beginPath();x.arc(X(i+1),Y(0)+9,3.5,0,7);x.fill()}});
+  x.fillStyle=css('--soft');x.fillText('Red dots: hurt in that query',8,h-4);
+  x.fillStyle='#fff';x.fillRect(X(q)-1,22,2,h-52);
+}
+strip.addEventListener('pointerdown',e=>{const r=strip.getBoundingClientRect();stop();set(Math.round(1+(e.clientX-r.left-8)/(r.width-16)*(N-1)))});
+const at=$('at'),go=$('go');at.max=N;at.value=N;
+function set(v){q=Math.max(1,Math.min(N,v));at.value=q;const r=F.risk[q-1],d=F.day_of[q-1],n=Object.values(F.first_seen).filter(v=>v<=q).length;
+  const died=F.deaths.find(e=>lastQ(e.day)===q),slept=F.sleeps.find(e=>lastQ(e.day)===q);
+  $('now').textContent=`Query ${q}, day ${d}, ${n} rooms reached. `+(died?`Died in ${died.room}, because of ${killer(died)}.`:slept?`Asleep in ${slept.room}: karma goes up.`:r?`In ${F.room_of[q-1]} it gives ${pct(r[0])} for getting hurt now and ${pct(r[1])} for dying today.`:'');
+  drawMap();drawStrip()}
+let timer=0;const stop=()=>{cancelAnimationFrame(timer);timer=0;go.textContent='Play'};
+go.addEventListener('click',()=>{if(timer)return stop();if(q>=N)set(1);go.textContent='Pause';let t0=null,from=q;const step=t=>{t0??=t;const v=Math.floor(from+(t-t0)/60);if(v!==q)set(v);if(q>=N)return stop();timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)});
+at.addEventListener('input',()=>{stop();set(+at.value)});
+$('pick').innerHTML=V.map((r,i)=>`<button data-i="${i}"><i style="background:${C[i]}"></i>${who[i]}</button>`).join('');
+const choose=i=>{stop();F=V[i];q=N;facts();[...$('pick').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));if(mapEl.clientWidth){ground();set(N)}};[...$('pick').children].forEach((b,i)=>b.onclick=()=>choose(i));choose(0);
+watch(mapEl.parentElement,()=>{ground();set(q)});document.fonts&&document.fonts.ready.then(()=>set(q));
+
+// ---- the way to the end
+const near1=Math.abs(V[0].done.rooms_left-V[1].done.rooms_left)===1;$('h-way').textContent=near1?'Opus and Sonnet end one room apart':'How far they came';
+const share=n=>(114-n)/114*100,line=V.map(r=>{let b=114;return r.left.map(v=>(b=v[1]==null?b:Math.min(b,v[1]),share(b)))});
+watch($('way'),w=>{const h=340,L=40,R=w-(w>620?120:76),T=16,b=h-40,X=i=>L+(R-L)*i/N,Y=v=>b-v/14*(b-T);let s='';
+  for(const v of[0,4,8,12])s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v}%</text>`;
+  for(let i=0;i<=N;i+=w>620?200:500)s+=`<text x="${X(i)}" y="${h-16}" text-anchor="middle">${i?i.toLocaleString('en'):'query'}</text>`;
+  V.forEach((r,i)=>{let p=`M${X(0)},${Y(0)}`,o=0;line[i].forEach((v,j)=>{if(v!==o){p+=`H${X(j+1)}V${Y(v)}`;o=v}});s+=`<path d="${p}H${X(N)}" fill="none" stroke="${C[i]}" stroke-width="2.5" stroke-linejoin="round"/>`});
+  V.forEach((r,i)=>r.deaths.forEach(d=>{const n=last(r,d.day),x=X(n),y=Y(line[i][n-1]);s+=`<g data-t="${who[i]}, day ${d.day}: died in ${esc(d.room)} because of ${esc(killer(d))}"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><path d="M${x-4},${y-4}l8,8m0,-8l-8,8" stroke="var(--bg)" stroke-width="6" stroke-linecap="round"/><path d="M${x-4},${y-4}l8,8m0,-8l-8,8" stroke="${C[i]}" stroke-width="2.5" stroke-linecap="round"/></g>`}));
+  V.forEach((r,i)=>s+=`<text class="k" x="${R+8}" y="${Y(line[i][N-1])+(i===0?0:i===1?10:5)}">${who[i]} ${line[i][N-1].toFixed(1)}%</text>`);
+  $('way').innerHTML=s});
+
+// ---- risk
+const pair=(id,key,top)=>watch($(id),w=>{const h=250,b=h-30,mx=top,g=w/3,Y=v=>b-v/mx*(b-52);let s=`<rect x="0" y="0" width="12" height="12" rx="2" fill="var(--soft)"/><text x="18" y="11">expected from its numbers</text><rect x="210" y="0" width="12" height="12" rx="2" fill="var(--death)"/><text x="228" y="11">happened</text><line x1="0" x2="${w}" y1="${b}" y2="${b}" stroke="var(--line)"/>`;
+  V.forEach((r,i)=>{const a=r.record[key].all,c=g*i+g/2;[[a.expected,'var(--soft)',-27],[a.happened,'var(--death)',3]].forEach(([v,f,o],j)=>{const y=Y(v);s+=`<path d="M${c+o},${b}V${Math.min(b,y+4)}q0,-${Math.min(4,b-y)} 4,-${Math.min(4,b-y)}h16q4,0 4,${Math.min(4,b-y)}V${b}z" fill="${f}"/>`;
+      const up=j?y:Y(a.expected+a.sd);if(!j)s+=`<path d="M${c+o+12},${up}V${Math.min(b,Y(Math.max(0,a.expected-a.sd)))}" stroke="var(--ink)" stroke-width="1.5"/>`;s+=`<text class="k" x="${c+o+12}" y="${up-7}" text-anchor="middle">${j?v:v<10?v.toFixed(1):Math.round(v)}</text>`});
+    s+=`<text class="k" x="${c}" y="${h-8}" text-anchor="middle">${who[i]}${key==='die'?', '+a.n+' days':''}</text><rect data-t="${who[i]}: expected ${a.expected} ± ${a.sd}, happened ${a.happened} of ${a.n}" x="${g*i}" y="24" width="${g}" height="${h-24}" fill="transparent"/>`});
+  $(id).innerHTML=s});pair('hurt','hurt',90);pair('die','die',12);
+$('days').innerHTML=V.map((r,i)=>`<figure><figcaption><b>${who[i]}</b></figcaption><svg id="y${i}" height="190"></svg></figure>`).join('');
+V.forEach((r,i)=>watch($('y'+i),w=>{const ds=[...new Set(r.day_of)],h=190,b=h-26,g=(w-44)/17,Y=v=>b-v/.6*(b-12);let s='',o='',m='';
+  for(const v of[0,.2,.4,.6])s+=`<line x1="40" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="32" y="${Y(v)+5}" text-anchor="end">${pct(v)}</text>`;
+  ds.forEach((d,k)=>{const l=r.risk.filter((x,j)=>x&&r.day_of[j]===d),v=l.reduce((a,x)=>a+x[1],0)/l.length,x=44+g*k+g/2,e=r.ends[d-1],dead=e==='death'||e==='starve';o+=(k?'L':'M')+x+','+Y(v);
+    m+=`<g data-t="${who[i]}, day ${d}: ${pct(v)} on average over ${l.length} queries, ${dead?'then it died':e?'then it slept':'then the queries ran out'}"><circle cx="${x}" cy="${Y(v)}" r="12" fill="transparent"/><circle cx="${x}" cy="${Y(v)}" r="5.5" fill="${dead?'var(--death)':e?'var(--rest)':'var(--soft)'}" stroke="var(--deep)" stroke-width="2"/></g>`;if(d===1||d===ds.length)m+=`<text x="${x}" y="${h-4}" text-anchor="${d===1?'start':'middle'}">day ${d}</text>`});
+  $('y'+i).innerHTML=s+`<path d="${o}" fill="none" stroke="var(--air2)" stroke-width="2"/>`+m}));
+
+// ---- forecasts
+const AX=[['self','Its own movement'],['event','Events'],['creature','Creatures’ movement'],['aware','Whether they notice it'],['intent','What they are after'],['belief','Where they think it is']];
+$('who').innerHTML=who.map((n,i)=>`<span><i style="background:${C[i]}"></i>${n}</span>`).join('');
+watch($('score'),w=>{const small=w<620,L=small?0:190,rh=small?84:62,h=AX.length*rh+34,mx=3.2,X=v=>L+8+(w-L-20)*v/mx;let s='';for(const v of[0,1,2,3])s+=`<line x1="${X(v)}" x2="${X(v)}" y1="0" y2="${h-28}" stroke="${v===1?'var(--soft)':'var(--line)'}"/><text x="${X(v)}" y="${h-8}" text-anchor="${v||!small?'middle':'start'}">${v===1?'1, the average':v||(small?'0':'0, perfect')}</text>`;
+  AX.forEach(([k,t],j)=>{const y=j*rh;s+=`<text class="k" x="0" y="${small?y+16:y+rh/2+5}" stroke="var(--bg)" stroke-width="5" paint-order="stroke">${t}</text>`;V.forEach((r,i)=>{const[v,e]=r.nmse.forecasts[k],c=y+(small?32:14)+i*17;s+=`<g data-t="${who[i]}, ${t.toLowerCase()}: ${v.toFixed(2)}${e==null?'':' ± '+e.toFixed(2)}"><rect x="${L}" y="${c-8}" width="${w-L}" height="17" fill="transparent"/>${e==null?'':`<path d="M${X(v-e)},${c}H${X(Math.min(mx,v+e))}" stroke="${C[i]}" stroke-width="2"/>`}<circle cx="${X(v)}" cy="${c}" r="5" fill="${C[i]}" stroke="var(--bg)" stroke-width="1.5"/></g>`})});
+  const el=$('score');el.setAttribute('height',h);el.innerHTML=s});
+$('darts').innerHTML=V.map((r,i)=>{const l=r.darts.filter(d=>d[2]>2),e=l.map(d=>Math.hypot(d[0],d[1]));return`<figure><figcaption><b>${who[i]}: typically ${median(e).toFixed(1)} tiles off</b>${e.length} forecasts, moving ${median(l.map(d=>d[2])).toFixed(0)} tiles at a time</figcaption><svg id="d${i}"></svg></figure>`}).join('');
+V.forEach((r,i)=>watch($('d'+i),w0=>{const w=Math.min(w0,380),R=w/2,s=R/16;let o='';for(const t of[5,10])o+=`<circle cx="${R}" cy="${R}" r="${t*s}" fill="none" stroke="var(--air)"/>`;
+  r.darts.filter(d=>d[2]>2).forEach(d=>{const n=Math.hypot(d[0],d[1]),f=n>15?15/n:1;o+=`<circle data-t="${n.toFixed(1)} tiles off in a move of ${d[2].toFixed(1)}" cx="${(R+d[0]*f*s).toFixed(1)}" cy="${(R-d[1]*f*s).toFixed(1)}" r="3" fill="${C[i]}" fill-opacity=".55"/>`});
+  for(const t of[5,10])o+=`<text class="k" x="${R+t*s*.72+3}" y="${R-t*s*.72-3}">${t}</text>`;o+=`<path d="M${R-7},${R}h14M${R},${R-7}v14" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const el=$('d'+i);el.setAttribute('height',w);el.innerHTML=o}));
+
+// ---- where the queries went
+$('h-kinds').textContent=`Haiku began ${V[2].shelters} of its 1,000 queries inside a shelter`;
+const part=seenAny,PB=box(part),most=Math.max(...V.flatMap(r=>part.map(([k])=>r.room_of.filter(v=>v===k).length)));
+$('kinds').innerHTML=V.map((r,i)=>`<figure><figcaption><b>${who[i]}: ${r.shelters} in shelters</b>${r.rooms} rooms reached in all, ${r.deaths.length} deaths</figcaption><canvas class="m" id="k${i}" role="img" aria-label="Rooms where ${who[i]} spent its queries"></canvas></figure>`).join('');
+V.forEach((r,i)=>{const el=$('k'+i);watch(el.parentElement,w=>{const p=place(w,PB,4),x=canvas(el,p.h),n={};r.room_of.forEach(k=>n[k]=(n[k]||0)+1);const has=k=>part.some(([a])=>a===k);
+  x.strokeStyle='#33423f';x.lineWidth=1;for(const[a,b,ax,ay,bx,by]of D.links||[])if(has(a)&&has(b)){x.beginPath();x.moveTo(p.x(a,ax+.5),p.y(a,ay+.5));x.lineTo(p.x(b,bx+.5),p.y(b,by+.5));x.stroke()}
+  part.forEach(([k,g])=>{const s=shape(g,Math.max(2,Math.ceil(p.r*2))),v=n[k]||0,on=k in r.first_seen;x.drawImage(tint(s,'#26312f'),p.x(k,0),p.y(k,g.h),g.w*p.r,g.h*p.r);if(on){x.globalAlpha=Math.min(1,.22+Math.sqrt(v/most)*.78);x.drawImage(tint(s,C[i]),p.x(k,0),p.y(k,g.h),g.w*p.r,g.h*p.r);x.globalAlpha=1}});
+  r.deaths.forEach(d=>{if(!G[d.room])return;const a=p.x(d.room,d.p[0]),b=p.y(d.room,d.p[1]);x.strokeStyle='#0d1211';x.lineWidth=6;cross(x,a,b,5);x.strokeStyle='#eb6263';x.lineWidth=2.5;cross(x,a,b,5)});
+  el.onpointermove=e=>{const t=el.getBoundingClientRect(),a=e.clientX-t.left,b=e.clientY-t.top,h=part.find(([k,g])=>a>=p.x(k,0)&&a<=p.x(k,g.w)&&b>=p.y(k,g.h)&&b<=p.y(k,0));if(h){e.stopPropagation();say(e,`${h[0]}: ${n[h[0]]||0} queries begun here`)}}})});
+
+// ---- lizards
+const green=D.minds.GreenLizard;$('c-wrong').textContent=`Green lizards are more than 10 tiles wrong in ${pct(green.wrong.filter(v=>v>10).length/green.wrong.length)} of looks`;
+watch($('near'),w=>{const a=green.near,h=270,b=h-46,L=40,g=(w-L)/a.length,Y=v=>b-v*(b-24);let s='';for(const v of[0,.25,.5,.75])s+=`<line x1="${L}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${pct(v)}</text>`;
+  a.forEach(([n,k],i)=>{const v=n?k/n:0,c=Math.min(24,g-3),x=L+g*i+(g-c)/2,y=Y(v);s+=`<path d="M${x},${b}V${y+4}q0,-4 4,-4h${c-8}q4,0 4,4V${b}z" fill="var(--haiku)"/><rect data-t="${i*4}${i<9?' to '+(i*4+4):' or more'} tiles away: hunting in ${k} of ${n} looks" x="${L+g*i}" y="0" width="${g}" height="${h}" fill="transparent"/>`;if(i%2===0)s+=`<text x="${L+g*i}" y="${h-26}" text-anchor="middle">${i*4}</text>`;if(i===0||i===9)s+=`<text class="k" x="${x+c/2}" y="${y-7}" text-anchor="middle">${pct(v)}</text>`});
+  $('near').innerHTML=s+`<text x="${L}" y="${h-6}">tiles between lizard and slugcat</text>`});
+$('wrong').innerHTML=Object.entries(D.minds).map(([k,v])=>{const n=v.wrong.length,a=[v.wrong.filter(x=>x<=3).length,v.wrong.filter(x=>x>3&&x<=10).length];a.push(n-a[0]-a[1]);return`<div class="bar" style="display:grid"><span>${k.replace('Lizard',' lizard')}</span><div>${a.map((c,i)=>c?`<span data-t="${c} of ${n} looks" style="width:${c/n*100}%;background:${['#9dc8f7','#338ced','#1757ac'][i]};color:${i?'#fff':'#141a19'}">${c/n>.12?pct(c/n):''}</span>`:'').join('')}</div><span></span><small style="color:var(--soft);font-size:14px">${n} looks</small></div>`}).join('');
+
+// ---- programs
+F=V[0];const deaths=V[0].deaths,used=V.map(r=>r.ticks.reused/(r.ticks.manual+r.ticks.program+r.ticks.reused)),names=[...new Set(F.bank.map(b=>b[2]))].map(n=>({n,b:F.bank.filter(b=>b[2]===n)})).sort((a,b)=>a.b[0][0]-b.b[0][0]);
+$('h-bank').textContent=`Opus let saved programs play ${pct(used[0])} of the time, Haiku ${pct(used[2])}`;
+$('share').innerHTML=used.map((u,i)=>`<div class="bar"><span>${who[i]}</span><div data-t="${who[i]}: ${pct(u)} of the play came from saved programs"><span style="width:${u*100}%;background:${C[i]};color:#141a19;font-weight:500">${pct(u)}</span><span style="flex:1;background:var(--line)"></span></div></div>`).join('');
+watch($('bank'),w=>{const F=V[0],L=Math.min(130,w*.3),rh=30,h=names.length*rh+34,X=i=>L+(w-L-14)*i/N;let s='';deaths.forEach(d=>{const x=X(last(V[0],d.day));s+=`<line x1="${x}" x2="${x}" y1="0" y2="${h-30}" stroke="var(--death)" stroke-width="1.5" opacity=".7"/>`});
+  names.forEach(({n,b},j)=>{const y=j*rh+15,c=b.some(e=>e[3]==='predictor')?'var(--sonnet)':'var(--opus)';s+=`<text class="k" x="0" y="${y+5}">${esc(n)}</text><line x1="${X(b[0][0])}" x2="${X(N)}" y1="${y}" y2="${y}" stroke="var(--line)"/>`+b.map(e=>`<circle cx="${X(e[0])}" cy="${y}" r="4.5" fill="${c}" fill-opacity=".75" stroke="var(--deep)" stroke-width="1"/>`).join('')+`<rect data-t="${esc(n)}: ${b.length} versions. ${esc(F.about[n]||'')}" x="0" y="${y-15}" width="${w}" height="${rh}" fill="transparent"/>`});
+  for(let i=0;i<=N;i+=w>620?100:250)s+=`<text x="${X(i)}" y="${h-6}" text-anchor="middle">${i}</text>`;s+=`<text x="0" y="${h-6}">query</text>`;const el=$('bank');el.setAttribute('height',h);el.innerHTML=s+(w>620?`<text x="${X(last(V[0],deaths[0].day))+6}" y="12">red lines: deaths</text>`:'')});
+
+// ---- table
+const num=a=>a?a[0].toFixed(2)+(a[1]==null?'':' ± '+a[1].toFixed(2)):'none',ALL=[...AX,['body','Dead creatures'],['item','Things'],['hidden','What it cannot see']];
+$('table').innerHTML='<tr><th></th>'+who.map(n=>`<th>${n}</th>`).join('')+'</tr>'+[['Way to the end',r=>(r.done.completion*100).toFixed(1)+'%'],['Rooms left, of 114',r=>r.done.rooms_left],['Rooms reached',r=>r.rooms],['Days ended by',r=>r.ends.map(esc).join(', ')],['Hurt: expected / happened',r=>r.record.hurt.all.expected+' ± '+r.record.hurt.all.sd+' / '+r.record.hurt.all.happened],['Deaths: expected / happened',r=>r.record.die.all.expected+' ± '+r.record.die.all.sd+' / '+r.record.die.all.happened],['Play by saved programs',(r,i)=>pct(used[i])],...ALL.map(([k,t])=>['Forecast error: '+t.toLowerCase(),r=>num(r.nmse.forecasts[k])])].map(([t,f])=>`<tr><td>${t}</td>${V.map((r,i)=>`<td>${f(r,i)}</td>`).join('')}</tr>`).join('');
+}).catch(e=>{$('now').textContent='The data did not load: '+e.message});
+}
+</script>
+</body>
+</html>
