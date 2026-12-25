@@ -1,6 +1,6 @@
 # RainBench
 
-A benchmark in which language models play [Rain World](https://store.steampowered.com/app/312520/Rain_World/) by writing programs.
+A benchmark in which language models play [Rain World](https://store.steampowered.com/app/312520/Rain_World/) by writing programs. It is part of [Play by Code](https://github.com/Minerva-Laboratories/play-by-code), a family of benchmarks with one game each.
 
 ![A slugcat on a pole leaps over a vulture that swoops at it, lands and runs away](docs/images/vulture.webp)
 
@@ -96,7 +96,7 @@ The report is written to `runs/demo/report.md`. For the real game you also need 
 
 ## Credits
 
-The mod builds on ideas and code from [RainBot](https://github.com/alexhergomz/RainBot) (Apache 2.0). The idea of testing models by letting them write programs for a modded game comes from [ModdedBench](https://github.com/luisfsandsilva-star/ModdedBench).
+The mod builds on ideas and code from [RainBot](https://github.com/alexhergomz/RainBot) (Apache 2.0). The idea of testing models by letting them write programs for a modded game comes from ModdedBench, a Minecraft benchmark that is not public yet.
 
 Rain World was made by Videocult. This is an unofficial project with no connection to the developers or publishers. The repository contains no game files, and you need your own copy to run the benchmark.
 
