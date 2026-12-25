@@ -1,0 +1,23 @@
+# created by setup
+.toolchain/
+game/
+machine.json
+
+# results
+runs/
+
+# live page
+live/secret.json
+live/pictures
+live/films.json
+live/story/
+live/talk/
+live/parked/
+
+# build output and caches
+bin/
+obj/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
