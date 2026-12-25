@@ -99,3 +99,7 @@ The report is written to `runs/demo/report.md`. For the real game you also need 
 The mod builds on ideas and code from [RainBot](https://github.com/alexhergomz/RainBot) (Apache 2.0). The idea of testing models by letting them write programs for a modded game comes from [ModdedBench](https://github.com/luisfsandsilva-star/ModdedBench).
 
 Rain World was made by Videocult. This is an unofficial project with no connection to the developers or publishers. The repository contains no game files, and you need your own copy to run the benchmark.
+
+## License
+
+[Apache License 2.0](LICENSE), the same as RainBot. It covers the code and documents in this repository. Rain World and its artwork, including what is visible in the pictures above, belong to their owners.
