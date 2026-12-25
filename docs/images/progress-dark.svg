@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400" role="img" aria-label="Line chart of rooms reached by query. After 1000 queries Opus 5.6 reached 14 rooms, Sonnet 5.6 13 and Haiku 5.5 4. The long Sonnet run reached 15 rooms after 2000 queries." font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<rect width="860" height="400" fill="#0d1117"/>
+<text x="16" y="24" font-size="16" font-weight="600" fill="#f0f6fc">Rooms reached along the 114-room reference route</text>
+<text x="16" y="44" font-size="13" fill="#9198a1">By number of queries. One run per line.</text>
+<line x1="52" x2="836" y1="354.0" y2="354.0" stroke="#6e7681"/><text x="42" y="358.0" text-anchor="end" font-size="12" fill="#9198a1">0</text>
+<line x1="52" x2="836" y1="283.0" y2="283.0" stroke="#21262d"/><text x="42" y="287.0" text-anchor="end" font-size="12" fill="#9198a1">4</text>
+<line x1="52" x2="836" y1="212.0" y2="212.0" stroke="#21262d"/><text x="42" y="216.0" text-anchor="end" font-size="12" fill="#9198a1">8</text>
+<line x1="52" x2="836" y1="141.0" y2="141.0" stroke="#21262d"/><text x="42" y="145.0" text-anchor="end" font-size="12" fill="#9198a1">12</text>
+<line x1="52" x2="836" y1="70.0" y2="70.0" stroke="#21262d"/><text x="42" y="74.0" text-anchor="end" font-size="12" fill="#9198a1">16</text>
+<text x="52.0" y="374" text-anchor="middle" font-size="12" fill="#9198a1">0</text>
+<text x="248.0" y="374" text-anchor="middle" font-size="12" fill="#9198a1">500</text>
+<text x="444.0" y="374" text-anchor="middle" font-size="12" fill="#9198a1">1,000</text>
+<text x="640.0" y="374" text-anchor="middle" font-size="12" fill="#9198a1">1,500</text>
+<text x="836.0" y="374" text-anchor="middle" font-size="12" fill="#9198a1">2,000</text>
+<text x="444.0" y="394" text-anchor="middle" font-size="12" fill="#9198a1">queries</text>
+<path d="M52.4,354.0H53.2V336.2H54.7V318.5H67.7V300.8H75.1V283.0H153.9V265.2H154.7V247.5H155.9V229.8H233.1V212.0H234.3V194.2H236.6V176.5H327.6V158.8H336.2V141.0H343.3V123.2H422.0V105.5H444.0V105.5" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="444.0" cy="105.5" r="4.5" fill="#338ced" stroke="#0d1117" stroke-width="2"/>
+<text x="453.0" y="109.5" font-size="13" fill="#f0f6fc">Opus 5.6</text>
+<path d="M52.4,354.0H53.2V336.2H54.4V318.5H59.8V300.8H63.0V283.0H100.6V265.2H101.8V247.5H103.0V229.8H272.3V212.0H330.3V194.2H333.5V176.5H398.9V158.8H414.6V141.0H417.3V123.2H444.0V123.2" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<circle cx="444.0" cy="123.2" r="4.5" fill="#e76624" stroke="#0d1117" stroke-width="2"/>
+<text x="453.0" y="127.2" font-size="13" fill="#f0f6fc">Sonnet 5.6</text>
+<path d="M52.4,354.0H54.4V336.2H60.2V318.5H75.9V300.8H117.9V283.0H444.0V283.0" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="444.0" cy="283.0" r="4.5" fill="#00a888" stroke="#0d1117" stroke-width="2"/>
+<text x="453.0" y="287.0" font-size="13" fill="#f0f6fc">Haiku 5.5</text>
+<path d="M52.4,354.0H54.0V336.2H55.1V318.5H63.0V300.8H64.9V283.0H87.7V265.2H151.2V247.5H154.7V229.8H308.8V212.0H438.5V194.2H440.9V176.5H448.7V158.8H496.9V141.0H525.5V123.2H575.3V105.5H609.8V87.8H836.0V87.8" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="836.0" cy="87.8" r="4.5" fill="#e76624" stroke="#0d1117" stroke-width="2"/>
+<text x="840.0" y="75.8" text-anchor="end" font-size="13" fill="#f0f6fc">Sonnet 5.6, long run</text>
+</svg>
