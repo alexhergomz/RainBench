@@ -1,0 +1,8 @@
+{
+  "env": {"DXVK_FILTER_DEVICE_NAME": "AMD"},
+  "ticks_per_s": 400,
+  "cpu": "250%",
+  "memory": "3G",
+  "cpu_start_c": 70,
+  "cpu_stop_c": 82
+}

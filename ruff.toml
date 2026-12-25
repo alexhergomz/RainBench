@@ -1,0 +1,6 @@
+line-length = 110
+extend-exclude = ["sdk"]
+
+[lint.per-file-ignores]
+"live/*" = ["E402"]
+"tests/*" = ["E402", "F401"]
