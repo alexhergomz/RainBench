@@ -4,15 +4,17 @@ Language models play [Rain World](https://store.steampowered.com/app/312520/Rain
 
 ![A program and the scene that it plays: a white slugcat leaps from a pole past a vulture and over a lizard](docs/images/program.webp)
 
-Claude Sonnet 5.6 leaves a pole.
+Claude Sonnet 5.6 waits on top of a pole until the lizard below is in the right place. As it jumps, a vulture dives at the pole. The slugcat clears both. The game pauses with it still in the air, and the model writes the next program: break free if grabbed, then sprint for the exit. The vulture chases it across the whole room and does not get it.
 
 The player is a small animal among bigger ones. They eat, sleep, hunt, run away and remember where they last saw it. The model has to survive, get somewhere, and predict what the others will do.
 
-It reads the state of the game as text and answers with a Python program. The game waits while the model thinks. While the program plays, it sees every tick, 40 per second.
+**Hypothesis:** to last in a world full of other minds, a model has to work out what they want, what they know and what they will do next, and turn that into programs that still hold in places it has never seen. Rain World should show how well it can.
+
+The model never sees a picture. It reads the state of the game as text and answers with a Python program. The game waits while the model thinks. While the program plays, it sees every tick, 40 per second.
 
 ## One query
 
-Every 100 ticks the game stops and the model is asked for its next move. This is what it sent before the scene above:
+Every 100 ticks the game stops and the model is asked for its next move. This is what it sent before the leap above:
 
 > **Plan:** Wait at the pole top; when the lizard walks left under the pole, leap right over it and run to (49,22).
 >
@@ -20,11 +22,19 @@ Every 100 ticks the game stops and the model is asked for its next move. This is
 >
 > **Chance of being hurt:** 12%. **Chance of dying today:** 25%.
 
+And this is the next one, sent in mid-air:
+
+> **Plan:** Break free if grabbed, then sprint right to the pipe (49,22) while the vulture is climbing back.
+>
+> **Danger:** Vulture swoops and takes me; spam throw/grab if held, run for the right pipe.
+>
+> **Chance of being hurt:** 30%. **Chance of dying today:** 40%.
+
 It can save programs and use them again. Some of them are predictors: on every tick they say where the player and the animals will be over the next 100 ticks, what the animals intend, and whether they have noticed the player. A day ends in a shelter or in death. At night the model tests its programs, writes notes and gets ready for the next day.
 
 ![A white slugcat leaps over a green lizard while an orange figure stays behind](docs/images/lizard.webp)
 
-In orange, where the lizard believes the player is.
+Two minutes earlier this lizard had the player in its jaws. Now it is coming back, and the way home is behind it. The model writes a program that it calls an "ambush": lie down on a step with a leap charged, let the lizard come within ten tiles, and jump over it. It changes the program four times while it lies there waiting. Then the lizard comes, and it works. In orange, where the lizard believes the player is.
 
 The game keeps what its animals want and believe in memory, so every prediction has a correct answer. The model never gets to see it.
 
