@@ -8,7 +8,9 @@ Claude Sonnet 5.6 waits on top of a pole until the lizard below is in the right 
 
 The player is a small animal among bigger ones. They eat, sleep, hunt, run away and remember where they last saw it. The model has to survive, get somewhere, and predict what the others will do.
 
-**Hypothesis:** to last in a world full of other minds, a model has to work out what they want, what they know and what they will do next, and turn that into programs that still hold in places it has never seen. Rain World should show how well it can.
+**Hypothesis:** a language model can work out other minds from text alone: what they want, what they know and what they will do next. If it can, its programs will predict animals it has never met and keep it alive among them, even when the situation changes from one second to the next.
+
+**Why it matters:** the real world is full of others who act for their own reasons, and some of them mean harm. A model that negotiates, defends a network or steers a robot through a crowd has to judge what the others know and intend, act before it can be sure, and adjust when they change their behaviour.
 
 The model never sees a picture. It reads the state of the game as text and answers with a Python program. The game waits while the model thinks. While the program plays, it sees every tick, 40 per second.
 
