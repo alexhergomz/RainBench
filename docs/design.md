@@ -4,7 +4,7 @@ RainBench asks whether a language model can understand a world full of other age
 
 ## Why Rain World
 
-Technical Minecraft, as used in ModdedBench, tests long plans in a world that waits for the player. Recipes are known and machines do what they are told. Rain World is different in most of these respects.
+Technical Minecraft, as used in [PlaythroughBench](https://github.com/luisfsandsilva-star/PlaythroughBench), tests long plans in a world that waits for the player. Recipes are known and machines do what they are told. Rain World is different in most of these respects.
 
 | | Technical modpack | Rain World |
 |---|---|---|

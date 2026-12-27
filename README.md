@@ -1,18 +1,18 @@
 # RainBench
 
-A benchmark in which language models play [Rain World](https://store.steampowered.com/app/312520/Rain_World/) by writing programs. It is part of [Play by Code](https://github.com/Minerva-Laboratories/play-by-code), a family of benchmarks with one game each.
+Language models play [Rain World](https://store.steampowered.com/app/312520/Rain_World/) by programming the player. Part of [Play by Code](https://github.com/Minerva-Laboratories/play-by-code).
 
-![A slugcat on a pole leaps over a vulture that swoops at it, lands and runs away](docs/images/vulture.webp)
+![A program and the scene that it plays: a white slugcat leaps from a pole past a vulture and over a lizard](docs/images/program.webp)
 
-*Day 16 of a long run by Claude Sonnet 5.6. The program was waiting for the green lizard to walk under the pole when a vulture came down.*
+Claude Sonnet 5.6 leaves a pole.
 
-Rain World is full of animals that have their own business. They eat, sleep, hunt, run away and remember where they last saw you, and they are often wrong about it. You play a small animal somewhere in the middle of the food chain. RainBench asks how well a model can understand such a world: can it predict what the others will do, and can it use that to survive and get somewhere?
+The player is a small animal among bigger ones. They eat, sleep, hunt, run away and remember where they last saw it. The model has to survive, get somewhere, and predict what the others will do.
 
-The model does not see any images and is not trained on the game. It gets a text description of the current screen and answers with a Python program. The game is paused while the model thinks. While it runs, the program sees every tick, 40 per second.
+It reads the state of the game as text and answers with a Python program. The game waits while the model thinks. While the program plays, it sees every tick, 40 per second.
 
 ## One query
 
-Every 100 ticks (2.5 seconds) the game stops and the model is asked for its next move. It answers with a plan, an estimate of the danger, and a program that controls the slugcat until the next query. This is what the model sent just before the scene above:
+Every 100 ticks the game stops and the model is asked for its next move. This is what it sent before the scene above:
 
 > **Plan:** Wait at the pole top; when the lizard walks left under the pole, leap right over it and run to (49,22).
 >
@@ -20,26 +20,13 @@ Every 100 ticks (2.5 seconds) the game stops and the model is asked for its next
 >
 > **Chance of being hurt:** 12%. **Chance of dying today:** 25%.
 
-```python
-while left() > 0:
-    me, lizard = obs()["me"], liz()
-    if me["anim"] == "BeamTip" and lizard and lizard[0] < 255:
-        go = True
-        break
-    act(y=1 if me["anim"] != "BeamTip" else 0)
+It can save programs and use them again. Some of them are predictors: on every tick they say where the player and the animals will be over the next 100 ticks, what the animals intend, and whether they have noticed the player. A day ends in a shelter or in death. At night the model tests its programs, writes notes and gets ready for the next day.
 
-if go:
-    act(x=1, jump=1, ticks=6)
-    act(x=1, jump=1, y=1, ticks=8)
-    act(x=1, ticks=8)
-    nav.goto((49, 22), limit=left(), avoid=False)
-```
+![A white slugcat leaps over a green lizard while an orange figure stays behind](docs/images/lizard.webp)
 
-<sub>Shortened and formatted. `nav` is a route finder the model wrote earlier in the run and saved in its program bank.</sub>
+In orange, where the lizard believes the player is.
 
-The model can save programs and reuse them later. Some of them are predictors. They run on every tick and say where the slugcat and the animals will be over the next 100 ticks, what the animals intend and whether they have noticed the player. Predictions are recorded before the game moves on, so they can be graded fairly.
-
-Each in-game day ends in a shelter or in death. During the night the model can test and improve its programs, write notes and answer questions about the next day.
+The game keeps what its animals want and believe in memory, so every prediction has a correct answer. The model never gets to see it.
 
 ## What is measured
 
@@ -50,18 +37,18 @@ Each in-game day ends in a shelter or in death. During the night the model can t
 | Risk | How often it expected to be hurt or killed, and how often that happened |
 | Generalization | How its final predictors do on recordings of other rooms, regions, animals and physics |
 
-The game keeps the intentions and beliefs of its animals in memory, so there is a correct answer for each of these. The model is never shown them. There is no single total score. The reasons are in [docs/design.md](docs/design.md).
+There is no single total score. [docs/design.md](docs/design.md) says why.
 
-## First results
+## Results
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/progress-dark.svg">
-  <img src="docs/images/progress-light.svg" alt="Rooms reached by number of queries. After 1,000 queries: Opus 5.6 14 rooms, Sonnet 5.6 13, Haiku 5.5 4. The long Sonnet run reached 15 rooms after 2,000 queries.">
+  <img src="docs/images/progress-light.svg" alt="Rooms reached by number of queries. After 1,000 queries: Opus 5.6 14 rooms, Sonnet 5.6 13, Haiku 5.5 4. The long run of Sonnet 5.6 reached 17 rooms by query 10,000.">
 </picture>
 
-No model has come close to finishing the game. In the first 1,000 queries Opus 5.6 and Sonnet 5.6 got about an eighth of the way and Haiku 5.5 stayed near the start. Opus was good at predicting its own movement, Haiku was not. The animals are harder to predict: in the long run the forecasts beat a constant average guess for about one second and are no better than that afterwards.
+The longest run: 9,997 programs, 138 days, room 17 of 114.
 
-These are early numbers from one run per model, and the first three runs had a bug that gave some objects the wrong names. Please read them as a first look and not as a ranking. All numbers, with standard errors and known problems, are in [docs/results.md](docs/results.md). The long run is still going and is planned for 10,000 queries.
+[docs/results.md](docs/results.md) has all numbers.
 
 ## Try it
 
@@ -79,7 +66,7 @@ The report is written to `runs/demo/report.md`. For the real game you also need 
 
 ![The live page: the film of a day on the left, the program that is running on the right](docs/images/live.webp)
 
-*The live page shows a run while it is being played, with the code the model wrote and what it expected.*
+The live page of a run.
 
 ## Repository
 
@@ -96,7 +83,7 @@ The report is written to `runs/demo/report.md`. For the real game you also need 
 
 ## Credits
 
-The mod builds on ideas and code from [RainBot](https://github.com/alexhergomz/RainBot) (Apache 2.0). The idea of testing models by letting them write programs for a modded game comes from ModdedBench, a Minecraft benchmark that is not public yet.
+The mod builds on ideas and code from [RainBot](https://github.com/alexhergomz/RainBot) (Apache 2.0). The idea of testing models by letting them write programs for a modded game comes from [PlaythroughBench](https://github.com/luisfsandsilva-star/PlaythroughBench), which does it with Minecraft.
 
 Rain World was made by Videocult. This is an unofficial project with no connection to the developers or publishers. The repository contains no game files, and you need your own copy to run the benchmark.
 
